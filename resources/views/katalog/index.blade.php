@@ -207,11 +207,33 @@
 
                 </div>
 
-                <div class="w-full md:w-2/5 bg-gray-50 flex items-center justify-center min-h-[240px]">
-
-                    <i class="fa-solid fa-laptop text-[130px] text-gray-400"></i>
-
-                </div>
+                @php
+                    $produkTerbaru = $laptops->take(5)->values();
+                @endphp
+                @if($produkTerbaru->isNotEmpty())
+                    <section id="produkTerbaru" aria-label="Produk terbaru"
+                             class="w-full md:w-2/5 self-stretch border-t md:border-t-0 md:border-l border-gray-200 bg-white flex flex-col justify-center px-5 py-4">
+                        <h3 class="text-xs font-semibold uppercase tracking-wide text-red-700">Produk terbaru</h3>
+                        @foreach($produkTerbaru as $produk)
+                            <figure data-slide @if(!$loop->first) hidden @endif>
+                                <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama_laptop }}"
+                                     class="h-40 w-full object-contain">
+                                <figcaption class="pt-2">
+                                    <p class="font-semibold text-gray-900">{{ $produk->nama_laptop }}</p>
+                                    <p class="text-sm text-red-700">Rp {{ number_format($produk->harga_jual ?? $produk->harga, 0, ',', '.') }}</p>
+                                </figcaption>
+                            </figure>
+                        @endforeach
+                        @if($produkTerbaru->count() > 1)
+                            <div data-controls hidden class="flex items-center gap-2 mt-3 text-sm">
+                                <button type="button" data-prev aria-label="Produk sebelumnya" class="border rounded px-3 py-1">&#8592;</button>
+                                <span data-position class="tabular-nums text-gray-600">1 / {{ $produkTerbaru->count() }}</span>
+                                <button type="button" data-next aria-label="Produk berikutnya" class="border rounded px-3 py-1">&#8594;</button>
+                                <button type="button" data-play class="ml-auto text-red-700 px-2 py-1">Jeda</button>
+                            </div>
+                        @endif
+                    </section>
+                @endif
 
             </div>
 
@@ -617,6 +639,52 @@
     <script>
 
         let currentBrand = 'all';
+
+        function initProdukTerbaru() {
+            const banner = document.getElementById('produkTerbaru');
+            const controls = banner?.querySelector('[data-controls]');
+            if (!controls) return;
+
+            const slides = Array.from(banner.querySelectorAll('[data-slide]'));
+            const position = controls.querySelector('[data-position]');
+            const play = controls.querySelector('[data-play]');
+            let index = 0;
+            let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let timer;
+
+            function show(offset) {
+                slides[index].hidden = true;
+                index = (index + offset + slides.length) % slides.length;
+                slides[index].hidden = false;
+                position.textContent = (index + 1) + ' / ' + slides.length;
+            }
+
+            function updateTimer() {
+                clearInterval(timer);
+                play.textContent = paused ? 'Putar' : 'Jeda';
+                if (!paused && !document.hidden) {
+                    timer = setInterval(() => show(1), 5000);
+                }
+            }
+
+            function move(offset) {
+                show(offset);
+                paused = true;
+                updateTimer();
+            }
+
+            controls.querySelector('[data-prev]').addEventListener('click', () => move(-1));
+            controls.querySelector('[data-next]').addEventListener('click', () => move(1));
+            play.addEventListener('click', () => {
+                paused = !paused;
+                updateTimer();
+            });
+            document.addEventListener('visibilitychange', updateTimer);
+            controls.hidden = false;
+            updateTimer();
+        }
+
+        initProdukTerbaru();
 
         const grid = document.getElementById('laptopGrid');
 
