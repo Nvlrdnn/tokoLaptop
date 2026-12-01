@@ -1,149 +1,127 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Transaksi Penjualan Toko Laptop</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light p-4">
 @extends('layouts.app')
 
-@section('title', 'POS Kasir Transaksi')
+@section('title', 'Transaksi Kasir')
 
 @section('content')
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    
-    <!-- Sisi Kiri: Form Transaksi Penjualan -->
-    <div class="lg:col-span-1 bg-slate-800/50 border border-slate-700/60 rounded-2xl p-6 space-y-4 h-fit backdrop-blur">
-        <h2 class="text-xl font-bold text-white flex items-center">
-            <i class="fa-solid fa-cart-shopping text-indigo-400 mr-2.5"></i> Form Pembelian
-        </h2>
+<header class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Transaksi Kasir</h1>
+    <p class="mt-1 text-sm text-gray-500">Catat penjualan laptop dan lihat riwayat pembayaran.</p>
+</header>
 
-        @if(session('error'))
-            <script>
-                Swal.fire({ icon: 'error', title: 'Gagal!', text: "{{ session('error') }}", background: '#1e293b', color: '#fff' });
-            </script>
-        @endif
-
-        <form action="{{ route('transaksi.store') }}" method="POST" id="formKasir" class="space-y-4">
-            @csrf
+<section class="panel mb-6" aria-labelledby="judulPenjualan">
+    <h2 class="panel-title" id="judulPenjualan">
+        <i class="fa-solid fa-cart-shopping mr-2" aria-hidden="true"></i>Penjualan Laptop
+    </h2>
+    <form action="{{ route('transaksi.store') }}" method="POST" id="formKasir"
+          class="grid gap-5 p-4 sm:p-5 lg:grid-cols-3">
+        @csrf
+        <div class="min-w-0 space-y-4 lg:col-span-2">
             <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1">Pilih Laptop Gudang</label>
-                <select name="gudang_id" id="selectLaptop" onchange="updateHarga()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none" required>
-                    <option value="" data-harga="0">-- Pilih Unit Laptop --</option>
+                <label for="selectLaptop" class="form-label">Laptop dari gudang</label>
+                <select name="gudang_id" id="selectLaptop" class="form-input" required>
+                    <option value="">{{ $laptops->isEmpty() ? 'Stok laptop kosong' : 'Pilih unit laptop' }}</option>
                     @foreach($laptops as $laptop)
-                        <option value="{{ $laptop->id }}" data-harga="{{ $laptop->harga }}" data-stok="{{ $laptop->stok }}">
+                        <option value="{{ $laptop->id }}" data-harga="{{ $laptop->harga }}"
+                                @selected(old('gudang_id') == $laptop->id)>
                             {{ $laptop->nama_laptop }} (Stok: {{ $laptop->stok }}) - Rp {{ number_format($laptop->harga, 0, ',', '.') }}
                         </option>
                     @endforeach
                 </select>
             </div>
-
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label class="block text-xs font-medium text-white mb-1">Jumlah</label>
-                    <input type="number" name="jumlah" id="inputJumlah" value="1" min="1" oninput="hitungTotal()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none" required>
+                    <label for="inputJumlah" class="form-label">Jumlah unit</label>
+                    <input type="number" name="jumlah" id="inputJumlah" value="{{ old('jumlah', 1) }}"
+                           min="1" class="form-input" required>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-white mb-1">Uang Bayar (Rp)</label>
-                    <input type="number" name="bayar" id="inputBayar" min="0" oninput="hitungKembalian()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none" required>
+                    <label for="inputBayar" class="form-label">Uang bayar (Rp)</label>
+                    <input type="number" name="bayar" id="inputBayar" value="{{ old('bayar') }}"
+                           min="0" class="form-input" required>
                 </div>
             </div>
-
-            <!-- Ringkasan Kalkulasi -->
-            <div class="bg-slate-900/80 rounded-xl p-4 space-y-2 border border-slate-700/50">
-                <div class="flex justify-between text-sm">
-                    <span class="text-slate-400">Total Tagihan:</span>
-                    <span class="font-bold text-indigo-400" id="labelTotal">Rp 0</span>
+        </div>
+        <div class="rounded border border-gray-200 bg-gray-50 p-4">
+            <dl class="space-y-3">
+                <div>
+                    <dt class="text-sm text-gray-600">Total tagihan</dt>
+                    <dd id="labelTotal" class="text-2xl font-bold text-gray-900 tabular-nums">Rp 0</dd>
                 </div>
-                <div class="flex justify-between text-sm">
-                    <span class="text-slate-400">Kembalian:</span>
-                    <span class="font-bold text-emerald-400" id="labelKembali">Rp 0</span>
+                <div class="flex flex-wrap items-baseline justify-between gap-2 border-t border-gray-200 pt-3 text-sm">
+                    <dt>Kembalian</dt>
+                    <dd id="labelKembali" class="font-semibold tabular-nums">Rp 0</dd>
                 </div>
-            </div>
-
-            <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition">
-                <i class="fa-solid fa-print mr-2"></i> Memproses & Simpan Transaksi
+            </dl>
+            <button type="submit" class="btn-primary mt-4 w-full" @disabled($laptops->isEmpty())>
+                <i class="fa-solid fa-receipt mr-2" aria-hidden="true"></i>Simpan Transaksi
             </button>
-        </form>
-    </div>
+        </div>
+    </form>
+</section>
 
-    <!-- Sisi Kanan: Riwayat Transaksi -->
-    <div class="lg:col-span-2 bg-slate-800/50 border border-slate-700/60 rounded-2xl p-6 backdrop-blur">
-        <h2 class="text-xl font-bold text-white mb-4">Riwayat Transaksi Penjualan</h2>
-
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-800/80 border-b border-slate-700/60 text-slate-400 text-xs uppercase tracking-wider">
-                        <th class="p-3">Kode TRX</th>
-                        <th class="p-3">Item Laptop</th>
-                        <th class="p-3">Qty</th>
-                        <th class="p-3">Total</th>
-                        <th class="p-3">Bayar</th>
-                        <th class="p-3">Kembali</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-700/50 text-sm">
-                    @forelse($transaksis as $trx)
-                        @foreach($trx->gudangs as $laptop)
-                        <tr class="hover:bg-slate-700/30 transition">
-                            <td class="p-3 font-mono text-yellow font-bold">{{ $trx->kode_transaksi }}</td>
-                            <td class="p-3 text-white font-medium">{{ $laptop->nama_laptop }}</td>
-                            <td class="p-3 text-slate-300">{{ $laptop->pivot->jumlah }} unit</td>
-                            <td class="p-3 text-emerald-400 font-semibold">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
-                            <td class="p-3 text-white">Rp {{ number_format($trx->bayar, 0, ',', '.') }}</td>
-                            <td class="p-3 text-white">Rp {{ number_format($trx->kembali, 0, ',', '.') }}</td>
+<section class="panel" aria-labelledby="judulRiwayat">
+    <h2 class="panel-title" id="judulRiwayat">
+        <i class="fa-solid fa-clock-rotate-left mr-2" aria-hidden="true"></i>Riwayat Transaksi
+    </h2>
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th scope="col">Kode transaksi</th>
+                    <th scope="col">Nama laptop</th>
+                    <th scope="col">Jumlah</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">Bayar</th>
+                    <th scope="col">Kembalian</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($transaksis as $trx)
+                    @foreach($trx->gudangs as $laptop)
+                        <tr>
+                            <td class="whitespace-nowrap text-gray-600">{{ $trx->kode_transaksi }}</td>
+                            <td class="font-semibold">{{ $laptop->nama_laptop }}</td>
+                            <td class="whitespace-nowrap">{{ $laptop->pivot->jumlah }} unit</td>
+                            <td class="whitespace-nowrap font-semibold">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
+                            <td class="whitespace-nowrap">Rp {{ number_format($trx->bayar, 0, ',', '.') }}</td>
+                            <td class="whitespace-nowrap">Rp {{ number_format($trx->kembali, 0, ',', '.') }}</td>
                         </tr>
-                        @endforeach
-                    @empty
+                    @endforeach
+                @empty
                     <tr>
-                        <td colspan="6" class="p-8 text-center text-slate-500">Belum ada riwayat transaksi.</td>
+                        <td colspan="6" class="!py-10 text-center text-gray-500">Belum ada riwayat transaksi.</td>
                     </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="mt-4">
-            {{ $transaksis->links() }}
-        </div>
+                @endforelse
+            </tbody>
+        </table>
     </div>
-</div>
+    @if($transaksis->hasPages())
+        <div class="border-t border-gray-200 p-4">{{ $transaksis->links() }}</div>
+    @endif
+</section>
 @endsection
 
 @push('scripts')
 <script>
-    let hargaUnit = 0;
-    let totalHarga = 0;
+    const laptop = document.getElementById('selectLaptop');
+    const jumlah = document.getElementById('inputJumlah');
+    const bayar = document.getElementById('inputBayar');
+    const totalLabel = document.getElementById('labelTotal');
+    const kembaliLabel = document.getElementById('labelKembali');
+    const rupiah = nilai => 'Rp ' + nilai.toLocaleString('id-ID');
 
-    function updateHarga() {
-        const select = document.getElementById('selectLaptop');
-        const selectedOption = select.options[select.selectedIndex];
-        hargaUnit = parseFloat(selectedOption.getAttribute('data-harga')) || 0;
-        hitungTotal();
+    function perbaruiPembayaran() {
+        const harga = Number(laptop.selectedOptions[0]?.dataset.harga || 0);
+        const total = harga * Math.max(0, Number(jumlah.value));
+        const kembali = Number(bayar.value) - total;
+        totalLabel.textContent = rupiah(total);
+        kembaliLabel.textContent = (kembali < 0 ? 'Kurang ' : '') + rupiah(Math.abs(kembali));
+        kembaliLabel.classList.toggle('text-red-700', kembali < 0);
     }
 
-    function hitungTotal() {
-        const qty = parseInt(document.getElementById('inputJumlah').value) || 1;
-        totalHarga = hargaUnit * qty;
-        document.getElementById('labelTotal').innerText = 'Rp ' + totalHarga.toLocaleString('id-ID');
-        hitungKembalian();
-    }
-
-    function hitungKembalian() {
-        const bayar = parseFloat(document.getElementById('inputBayar').value) || 0;
-        const kembali = bayar - totalHarga;
-        const labelKembali = document.getElementById('labelKembali');
-
-        if (kembali >= 0) {
-            labelKembali.innerText = 'Rp ' + kembali.toLocaleString('id-ID');
-            labelKembali.className = 'font-bold text-emerald-400';
-        } else {
-            labelKembali.innerText = 'Kurang Rp ' + Math.abs(kembali).toLocaleString('id-ID');
-            labelKembali.className = 'font-bold text-rose-400';
-        }
-    }
+    laptop.addEventListener('change', perbaruiPembayaran);
+    jumlah.addEventListener('input', perbaruiPembayaran);
+    bayar.addEventListener('input', perbaruiPembayaran);
+    perbaruiPembayaran();
 </script>
 @endpush
-</body>
-</html>
