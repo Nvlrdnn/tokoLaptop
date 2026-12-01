@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" role="img" aria-label="Ilustrasi laptop">
+  <rect width="800" height="480" fill="#fff"/>
+  <rect x="185" y="80" width="430" height="265" rx="15" fill="#374151"/>
+  <rect x="198" y="94" width="404" height="234" rx="5" fill="#e5e7eb"/>
+  <path d="m185 345-67 39q-5 13 16 17h532q21-4 16-17l-67-39z" fill="#9ca3af"/>
+  <path d="m360 355-9 12h98l-9-12z" fill="#d1d5db"/>
+</svg>

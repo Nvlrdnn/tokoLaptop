@@ -355,7 +355,10 @@
                             <!-- Gambar Produk -->
                             <div class="h-40 bg-gray-50 border-b border-gray-200 flex items-center justify-center relative">
 
-                                <i class="fa-solid fa-laptop text-7xl text-gray-400"></i>
+                                <img src="{{ $laptop->gambar_url }}"
+                                     alt="{{ $laptop->nama_laptop }}"
+                                     loading="lazy"
+                                     class="w-full h-full object-contain bg-white">
 
                                 <span class="absolute top-3 left-3 text-xs font-semibold bg-white border px-2 py-1 rounded">
 
@@ -547,6 +550,8 @@
 
         <div class="p-5 space-y-4">
 
+            <img id="modalImage" class="w-full h-48 object-contain" alt="">
+
             <div>
 
                 <p id="modalBrand"
@@ -705,6 +710,11 @@
         function openDetailModal(button) {
 
             const data = button.dataset;
+
+            const productImage = button.closest('.laptop-card').querySelector('img');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = productImage.src;
+            modalImage.alt = productImage.alt;
 
             document.getElementById('modalTitle').textContent = data.title;
 

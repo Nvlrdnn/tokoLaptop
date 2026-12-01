@@ -168,7 +168,11 @@
                         </td>
 
                         <td class="font-semibold">
-                            {{ $item->nama_laptop }}
+                            <div class="flex items-center gap-3">
+                                <img src="{{ $item->gambar_url }}" alt="" width="72" height="44"
+                                     loading="lazy" class="w-[72px] h-11 object-contain rounded bg-white">
+                                <span>{{ $item->nama_laptop }}</span>
+                            </div>
                         </td>
 
                         <td class="min-w-[200px]">
