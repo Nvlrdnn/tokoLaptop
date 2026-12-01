@@ -36,6 +36,24 @@
             background: #f3f4f6;
         }
 
+        #produkTerbaru [data-slide] { touch-action: pan-y pinch-zoom; }
+        [data-dot]::before {
+            content: "";
+            display: block;
+            width: 8px;
+            height: 8px;
+            margin: auto;
+            border-radius: 50%;
+            background: #9ca3af;
+        }
+        [data-dot][aria-current="true"]::before { background: #b91c1c; }
+        @media (prefers-reduced-motion: no-preference) {
+            #produkTerbaru [data-slide]:not([hidden]) { animation: produk-masuk .35s ease-out; }
+            @keyframes produk-masuk {
+                from { opacity: 0; transform: translateX(8px); }
+                to { opacity: 1; transform: translateX(0); }
+            }
+        }
     </style>
 
 </head>
@@ -227,7 +245,13 @@
                         @if($produkTerbaru->count() > 1)
                             <div data-controls hidden class="flex items-center gap-2 mt-3 text-sm">
                                 <button type="button" data-prev aria-label="Produk sebelumnya" class="border rounded px-3 py-1">&#8592;</button>
-                                <span data-position class="tabular-nums text-gray-600">1 / {{ $produkTerbaru->count() }}</span>
+                                <div class="flex" role="group" aria-label="Pilih produk">
+                                    @foreach($produkTerbaru as $produk)
+                                        <button type="button" data-dot class="w-6 h-8"
+                                                aria-label="Tampilkan {{ $produk->nama_laptop }}"
+                                                aria-current="{{ $loop->first ? 'true' : 'false' }}"></button>
+                                    @endforeach
+                                </div>
                                 <button type="button" data-next aria-label="Produk berikutnya" class="border rounded px-3 py-1">&#8594;</button>
                                 <button type="button" data-play class="ml-auto text-red-700 px-2 py-1">Jeda</button>
                             </div>
@@ -646,7 +670,7 @@
             if (!controls) return;
 
             const slides = Array.from(banner.querySelectorAll('[data-slide]'));
-            const position = controls.querySelector('[data-position]');
+            const dots = Array.from(controls.querySelectorAll('[data-dot]'));
             const play = controls.querySelector('[data-play]');
             let index = 0;
             let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -654,9 +678,10 @@
 
             function show(offset) {
                 slides[index].hidden = true;
+                dots[index].setAttribute('aria-current', 'false');
                 index = (index + offset + slides.length) % slides.length;
                 slides[index].hidden = false;
-                position.textContent = (index + 1) + ' / ' + slides.length;
+                dots[index].setAttribute('aria-current', 'true');
             }
 
             function updateTimer() {
@@ -669,12 +694,42 @@
 
             function move(offset) {
                 show(offset);
-                paused = true;
                 updateTimer();
             }
 
             controls.querySelector('[data-prev]').addEventListener('click', () => move(-1));
             controls.querySelector('[data-next]').addEventListener('click', () => move(1));
+            dots.forEach((dot, target) => {
+                dot.addEventListener('click', () => move(target - index));
+            });
+            banner.addEventListener('keydown', event => {
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                event.preventDefault();
+                move(event.key === 'ArrowRight' ? 1 : -1);
+            });
+
+            let touchStart;
+            banner.addEventListener('touchstart', event => {
+                touchStart = event.touches.length === 1 && event.target.closest('[data-slide]')
+                    ? event.touches[0] : null;
+                if (touchStart) clearInterval(timer);
+                else updateTimer();
+            }, { passive: true });
+            banner.addEventListener('touchend', event => {
+                if (!touchStart) return;
+                const end = event.changedTouches[0];
+                const dx = end.clientX - touchStart.clientX;
+                const dy = end.clientY - touchStart.clientY;
+                touchStart = null;
+                if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+                    show(dx < 0 ? 1 : -1);
+                }
+                updateTimer();
+            }, { passive: true });
+            banner.addEventListener('touchcancel', () => {
+                touchStart = null;
+                updateTimer();
+            });
             play.addEventListener('click', () => {
                 paused = !paused;
                 updateTimer();
