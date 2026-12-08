@@ -4,21 +4,39 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GudangController;
 use App\Http\Controllers\TransaksiController;
+use App\Http\Controllers\CustomerAuthController; 
+use App\Http\Controllers\StaffAuthController;    
+use App\Http\Controllers\OrderController;
 use App\Models\Gudang;
 
-// 1. Halaman Depan: Promosi & Katalog Laptop (Publik)
 Route::get('/', function () {
-    // Mengambil semua data laptop dari tabel gudang yang stoknya lebih dari 0
     $laptops = Gudang::where('stok', '>', 0)->latest()->get();
     return view('katalog.index', compact('laptops'));
 })->name('katalog.index');
 
-// 2. Route Autentikasi Staff
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware('guest')->group(function () {
+    // Login & Register User Publik (Pelanggan)
+    Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.post');
+    Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.post');
 
-// 3. Route Khusus Staff (Auth & Role) - Tetap sama seperti sebelumnya
+    // Login Khusus Staff (Hanya Login, Tanpa Register)
+    Route::get('/staff/login', [StaffAuthController::class, 'showLogin'])->name('staff.login');
+    Route::post('/staff/login', [StaffAuthController::class, 'login'])->name('staff.login.post');
+});
+
+// Logout bersama (untuk Pelanggan maupun Staff yang sudah login)
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// 3. Route Belanja Pelanggan (Wajib Login sebagai Pelanggan) 
+Route::middleware(['auth', 'role:pelanggan'])->group(function () {
+    Route::get('/checkout/{id}', [OrderController::class, 'create'])->name('checkout.create');
+    Route::post('/checkout/{id}', [OrderController::class, 'store'])->name('checkout.store');
+    Route::get('/pesanan-saya', [OrderController::class, 'history'])->name('pesanan.history');
+});
+
+// 4. Route Khusus Staff (Auth & Role) 
 Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:admin_gudang,bos'])->group(function () {
         Route::get('/gudang', [GudangController::class, 'index'])->name('gudang.index');
