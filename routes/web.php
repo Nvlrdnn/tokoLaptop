@@ -34,6 +34,7 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
     Route::get('/checkout/{id}', [OrderController::class, 'create'])->name('checkout.create');
     Route::post('/checkout/{id}', [OrderController::class, 'store'])->name('checkout.store');
     Route::get('/pesanan-saya', [OrderController::class, 'history'])->name('pesanan.history');
+    Route::post('/pesanan-saya/{id}/batal', [OrderController::class, 'cancel'])->name('pesanan.cancel');
 });
 
 // 4. Route Khusus Staff (Auth & Role) 

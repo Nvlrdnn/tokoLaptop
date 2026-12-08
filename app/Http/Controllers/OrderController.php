@@ -66,4 +66,27 @@ class OrderController extends Controller
 
         return view('katalog.pesanan-saya', compact('pesanans'));
     }
+    public function cancel($id)
+    {
+        $pesanan = Pesanan::with('gudang')
+            ->where('user_id', Auth::id()) // Memastikan pesanan milik user yang sedang login
+            ->findOrFail($id);
+
+        if ($pesanan->status !== 'Pesanan Dikonfirmasi') {
+            return back()->withErrors(['status' => 'Pesanan ini tidak dapat dibatalkan.']);
+        }
+
+        DB::transaction(function () use ($pesanan) {
+            $pesanan->update([
+                'status' => 'Dibatalkan',
+            ]);
+
+            // Kembalikan jumlah stok laptop ke gudang
+            if ($pesanan->gudang) {
+                $pesanan->gudang->increment('stok', $pesanan->jumlah);
+            }
+        });
+
+        return back()->with('success', 'Pesanan ' . $pesanan->kode_pesanan . ' berhasil dibatalkan dan stok unit telah dikembalikan.');
+    }
 }
