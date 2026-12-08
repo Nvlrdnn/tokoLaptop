@@ -8,7 +8,8 @@ class Pesanan extends Model
 {
     protected $fillable = [
         'kode_pesanan', 'user_id', 'gudang_id', 'jumlah',
-        'total_harga', 'alamat', 'metode_pembayaran', 'status'
+        'ekspedisi', 'ongkir', 'total_harga', 'alamat',
+        'metode_pembayaran', 'status'
     ];
 
     public function user()

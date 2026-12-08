@@ -23,25 +23,38 @@ class OrderController extends Controller
         $request->validate([
             'jumlah' => 'required|integer|min:1|max:' . $laptop->stok,
             'alamat' => 'required|string|min:10',
-            'metode_pembayaran' => 'required|in:Transfer Bank,E-Wallet,COD',
+            'ekspedisi' => 'required|in:J&T Express,JNE Reguler,SiCepat REG',
+            'metode_pembayaran' => 'required|in:Transfer Bank,E-Wallet (Dana/OVO/GoPay),COD (Bayar di Tempat)',
         ]);
 
-        DB::transaction(function () use ($request, $laptop) {
+        $tarifOngkir = [
+            'J&T Express' => 25000,
+            'JNE Reguler' => 28000,
+            'SiCepat REG' => 22000,
+        ];
+
+        $ongkir = $tarifOngkir[$request->ekspedisi] ?? 25000;
+        $totalHarga = ($laptop->harga * $request->jumlah) + $ongkir;
+
+        DB::transaction(function () use ($request, $laptop, $ongkir, $totalHarga) {
             Pesanan::create([
                 'kode_pesanan' => 'ORD-' . date('YmdHis') . '-' . rand(100, 999),
                 'user_id' => Auth::id(),
                 'gudang_id' => $laptop->id,
                 'jumlah' => $request->jumlah,
-                'total_harga' => $laptop->harga * $request->jumlah,
+                'ekspedisi' => $request->ekspedisi,
+                'ongkir' => $ongkir,
+                'total_harga' => $totalHarga,
                 'alamat' => $request->alamat,
                 'metode_pembayaran' => $request->metode_pembayaran,
-                'status' => 'Diproses',
+                'status' => 'Pesanan Dikonfirmasi',
             ]);
 
             $laptop->decrement('stok', $request->jumlah);
         });
 
-        return redirect()->route('pesanan.history')->with('success', 'Pesanan berhasil dibuat!');
+        return redirect()->route('pesanan.history')
+            ->with('success', 'Pesanan berhasil dikonfirmasi! Stok unit telah diamankan untuk Anda.');
     }
 
     public function history()
