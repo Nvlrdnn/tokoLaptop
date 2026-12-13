@@ -385,7 +385,7 @@
                                     </p>
 
                                     <a href="{{ route('checkout.create', $laptop->id) }}"
-                                    class="shrink-0 bg-white text-slate-800 border border-slate-300 hover:bg-red-700 hover:text-white hover:border-red-700 active:bg-red-700 active:text-white active:border-red-700 px-3 py-1 rounded-md text-xs font-semibold transition">
+                                    class="shrink-0 bg-white text-slate-800 border border-slate-300 hover:bg-red-700 hover:text-white hover:border-red-700 active:bg-red-700 active:text-white active:border-red-700 px-5 py-2.5 rounded-md text-xs font-semibold transition">
                                         Beli
                                     </a>
                                 </div>
