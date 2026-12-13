@@ -433,7 +433,7 @@
                                         <a href="{{ $waUrl }}"
                                            target="_blank"
                                            rel="noopener noreferrer"
-                                           class="bg-red-700 hover:bg-red-800 text-white text-center py-2 rounded text-sm font-medium">
+                                           class="bg-white-700 text-black text-center py-2 rounded text-sm font-medium">
 
                                             <i class="fa-brands fa-whatsapp mr-1"></i>
 
