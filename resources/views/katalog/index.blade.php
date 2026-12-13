@@ -440,7 +440,7 @@
 
                                             <i class="fa-brands fa-whatsapp mr-1"></i>
 
-                                            Pesan
+                                            Admin
 
                                         </a>
 
