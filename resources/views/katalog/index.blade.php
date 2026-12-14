@@ -134,11 +134,10 @@
 
                 @auth
                     <div class="flex items-center gap-3">
-                        @if(Auth::user()->role === 'pelanggan')
-                            <a href="{{ route('pesanan.history') }}" class="text-sm font-medium text-red-700 hover:underline">
-                                Pesanan Saya
-                            </a>
-                        @endif
+                        <a href="{{ route(auth()->user()->role === 'kasir' ? 'transaksi.index' : 'gudang.index') }}"
+                           class="text-sm font-medium text-red-700 hover:underline">
+                            Dashboard
+                        </a>
                         <span class="text-sm font-medium text-slate-700">{{ Auth::user()->name }}</span>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
@@ -152,7 +151,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-700" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
                         </svg>
-                        Login
+                        Login Staf
                     </a>
                 @endauth
 

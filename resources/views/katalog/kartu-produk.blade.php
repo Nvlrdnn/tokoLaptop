@@ -26,18 +26,15 @@
                 <p class="text-xl font-bold text-red-700">{{ $hargaRupiah }}</p>
                 <span class="text-xs text-green-800 bg-green-50 rounded px-2 py-1">Stok {{ $produk->stok }}</span>
             </div>
-            <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-4 text-sm font-semibold">
+            <div class="grid grid-cols-2 gap-2 mt-4 text-sm font-semibold">
                 <button type="button" class="border rounded hover:bg-gray-50 py-2"
                         data-title="{{ $produk->nama_laptop }}" data-brand="{{ $label }}"
                         data-specs="{{ $produk->spesifikasi }}" data-price="{{ $hargaRupiah }}"
                         data-stock="{{ $produk->stok }}" data-wa="{{ $waUrl }}"
                         onclick="openDetailModal(this)">Detail</button>
-                <a href="{{ route('checkout.create', $produk->id) }}"
-                   class="bg-red-700 hover:bg-red-800 text-white text-center rounded py-2">Beli</a>
                 <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
-                   aria-label="Hubungi admin untuk {{ $produk->nama_laptop }}" title="Hubungi admin"
-                   class="border rounded text-green-700 hover:bg-green-50 flex items-center justify-center w-10">
-                    <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i>
+                   class="bg-red-700 hover:bg-red-800 text-white text-center rounded py-2">
+                    <i class="fa-brands fa-whatsapp mr-1" aria-hidden="true"></i> Pesan
                 </a>
             </div>
         </div>
