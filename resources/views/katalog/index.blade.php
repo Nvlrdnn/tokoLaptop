@@ -67,9 +67,22 @@
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col">
 
     @php
-        $kategoriAksesori = ['mouse' => 'Mouse', 'keyboard' => 'Keyboard', 'mousepad' => 'Mousepad', 'headphone' => 'Headphone'];
+        $kategoriAksesori = [
+            'mouse' => 'Mouse', 'keyboard' => 'Keyboard', 'mousepad' => 'Mousepad',
+            'headphone' => 'Headphone', 'webcam' => 'Webcam', 'kursi gaming' => 'Kursi Gaming',
+        ];
         // Nama produk => kategori, harga contoh, ringkasan, penggunaan.
         $contohAksesori = [
+            'Logitech C270 HD' => ['webcam', 329000, 'HD 720p 30 fps • Koreksi cahaya otomatis • Praktis untuk kelas daring dan panggilan video.', 'Normal'],
+            'Razer Iskur V2 X' => ['kursi gaming', 4999000, 'Penyangga pinggang terintegrasi • Dudukan lebar • Sandaran lengan bisa disesuaikan.', 'Gaming'],
+            'ASUS Webcam C3' => ['webcam', 749000, 'Full HD 1080p • Mikrofon peredam bising • Kamera bisa diputar 360° untuk rapat tim.', 'Silent'],
+            'IKEA MATCHSPEL' => ['kursi gaming', 2799000, 'Sandaran jaring • Tinggi kursi dan penopang kepala bisa diatur untuk bekerja dan bermain.', 'Normal'],
+            'Razer Kiyo V2 X' => ['webcam', 1799000, 'Video 1440p 60 fps • Fokus otomatis • Gerakan terlihat mulus saat siaran langsung.', 'Gaming'],
+            'MSI MAG CH120 X' => ['kursi gaming', 3899000, 'Roda PU senyap • Rangka baja • Sandaran lengan 4D untuk menyesuaikan posisi bermain.', 'Silent'],
+            'Creative Live! Cam Sync V3' => ['webcam', 899000, 'Resolusi 2K QHD • Zoom digital 4× • Atur tampilan wajah tanpa menggeser kamera.', 'Normal'],
+            'ASUS ROG Chariot Core' => ['kursi gaming', 6499000, 'Sandaran hingga 155° • Bantalan pinggang busa memori • Sandaran lengan 4D.', 'Gaming'],
+            'Elgato Facecam MK.2' => ['webcam', 2499000, 'Full HD 1080p 60 fps • HDR • Penutup lensa bawaan untuk privasi setelah streaming.', 'Gaming'],
+            'COUGAR Armor One' => ['kursi gaming', 3199000, 'Sandaran hingga 180° • Bantal kepala dan pinggang • Atur kemiringan untuk beristirahat.', 'Gaming'],
             'Razer DeathAdder Essential' => ['mouse', 299000, 'Sensor optik 6.400 DPI • 5 tombol • Bentuk ergonomis untuk tangan kanan.', 'Gaming'],
             'ASUS Marshmallow KW100' => ['keyboard', 699000, 'Tombol senyap • Bluetooth • Beralih di antara tiga perangkat tanpa ganti keyboard.', 'Silent'],
             'Logitech Desk Mat Studio Series' => ['mousepad', 349000, 'Permukaan kain halus • Alas antiselip • Lapisan tahan percikan untuk meja kerja.', 'Normal'],
