@@ -160,7 +160,7 @@
                 @foreach($gudangs as $item)
 
                     <tr class="gudang-row"
-                        data-search="{{ $item->kategori }} {{ $item->nama_laptop }} {{ $item->spesifikasi }}"
+                        data-search="{{ $item->kategori ?? '' }} {{ $item->nama_laptop }} {{ $item->spesifikasi }}"
                         data-stock="{{ $item->stok }}">
 
                         <td class="text-gray-500">
@@ -169,11 +169,12 @@
 
                         <td class="font-semibold">
                             <div class="flex items-center gap-3">
-                                <img src="{{ $item->gambar_url }}" alt="" width="72" height="44"
-                                     loading="lazy" class="w-[72px] h-11 object-contain rounded bg-white">
+                                @include('katalog.foto-produk', ['kelas' => 'w-[72px] h-11 object-contain rounded bg-white'])
                                 <div>
                                     {{ $item->nama_laptop }}
-                                    <p class="text-xs font-normal text-gray-500">{{ ucfirst($item->kategori) }}</p>
+                                    @if(isset($item->kategori))
+                                        <p class="text-xs font-normal text-gray-500">{{ ucfirst($item->kategori) }}</p>
+                                    @endif
                                 </div>
                             </div>
                         </td>
@@ -217,7 +218,6 @@
                                 <button type="button"
                                         data-url="{{ \Illuminate\Support\Facades\Route::has('gudang.update') ? route('gudang.update', $item->id) : url('/gudang/' . $item->id) }}"
                                         data-nama="{{ $item->nama_laptop }}"
-                                        data-kategori="{{ $item->kategori }}"
                                         data-spesifikasi="{{ $item->spesifikasi }}"
                                         data-stok="{{ $item->stok }}"
                                         data-harga="{{ $item->harga }}"
@@ -301,15 +301,6 @@
           class="p-5 space-y-4">
 
         @csrf
-
-        <div>
-            <label for="kategoriTambah" class="form-label">Kategori</label>
-            <select id="kategoriTambah" name="kategori" class="form-input" required>
-                @foreach(\App\Models\Gudang::KATEGORI as $key => $label)
-                    <option value="{{ $key }}">{{ $label }}</option>
-                @endforeach
-            </select>
-        </div>
 
         <div>
             <label for="namaTambah" class="form-label">
@@ -415,15 +406,6 @@
         @method('PUT')
 
         <div>
-            <label for="editKategori" class="form-label">Kategori</label>
-            <select id="editKategori" name="kategori" class="form-input" required>
-                @foreach(\App\Models\Gudang::KATEGORI as $key => $label)
-                    <option value="{{ $key }}">{{ $label }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        <div>
 
             <label for="editNama" class="form-label">
                 Nama Produk
@@ -508,7 +490,6 @@
         const data = button.dataset;
 
         document.getElementById('editForm').action = data.url;
-        document.getElementById('editKategori').value = data.kategori;
         document.getElementById('editSpesifikasi').value = data.spesifikasi;
         document.getElementById('editNama').value = data.nama;
         document.getElementById('editStok').value = data.stok;

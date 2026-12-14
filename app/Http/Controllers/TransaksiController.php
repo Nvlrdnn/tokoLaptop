@@ -32,7 +32,7 @@ class TransaksiController extends Controller
         $laptop = Gudang::findOrFail($request->gudang_id);
 
         if ($laptop->stok < $request->jumlah) {
-            return redirect()->back()->with('error', 'Stok produk tidak mencukupi!');
+            return redirect()->back()->with('error', 'Stok laptop tidak mencukupi!');
         }
 
         $subtotal = $laptop->harga * $request->jumlah;

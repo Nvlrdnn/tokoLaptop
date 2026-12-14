@@ -65,6 +65,32 @@
 
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col">
 
+    @php
+        $kategoriAksesori = ['mouse' => 'Mouse', 'keyboard' => 'Keyboard', 'mousepad' => 'Mousepad', 'headset' => 'Headset'];
+        $contohAksesori = [
+            'Logitech G102 LIGHTSYNC' => ['mouse', 229000, 'Mouse gaming berkabel dengan lampu RGB dan enam tombol.'],
+            'Logitech K120' => ['keyboard', 149000, 'Keyboard USB ukuran penuh dengan tombol angka terpisah.'],
+            'SteelSeries QcK Medium' => ['mousepad', 199000, 'Mousepad kain hitam dengan alas karet antiselip.'],
+            'Logitech H111' => ['headset', 169000, 'Headset stereo dengan mikrofon putar dan konektor audio 3,5 mm.'],
+        ];
+
+        // Gunakan data stok yang diberikan katalog jika produk sudah ada di gudang.
+        [$aksesori, $laptops] = $laptops->toBase()->partition(fn ($item) =>
+            isset($kategoriAksesori[$item->kategori ?? '']) || isset($contohAksesori[$item->nama_laptop])
+        );
+        foreach ($contohAksesori as $nama => [$jenis, $harga, $deskripsi]) {
+            if (!$aksesori->contains('nama_laptop', $nama)) {
+                $aksesori->push((object) [
+                    'nama_laptop' => $nama,
+                    'kategori' => $jenis,
+                    'harga' => $harga,
+                    'spesifikasi' => $deskripsi,
+                    'stok' => null,
+                ]);
+            }
+        }
+    @endphp
+
     <!-- Informasi Toko -->
     <div class="bg-red-700 text-white text-xs py-2">
 
@@ -134,7 +160,9 @@
 
                 @auth
                     <div class="flex items-center gap-3">
-                        @if(in_array(auth()->user()->role, ['kasir', 'admin_gudang', 'bos'], true))
+                        @if(auth()->user()->role === 'pelanggan' && Route::has('pesanan.history'))
+                            <a href="{{ route('pesanan.history') }}" class="text-sm font-medium text-red-700 hover:underline">Pesanan Saya</a>
+                        @elseif(in_array(auth()->user()->role, ['kasir', 'admin_gudang', 'bos'], true))
                             <a href="{{ route(auth()->user()->role === 'kasir' ? 'transaksi.index' : 'gudang.index') }}"
                                class="text-sm font-medium text-red-700 hover:underline">
                                 Dashboard
@@ -148,7 +176,7 @@
                             </button>
                         </form>
                     </div>
-                @else
+                @elseif(Route::has('register'))
                     <a href="{{ route('login') }}" class="inline-flex items-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-700" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
@@ -410,7 +438,7 @@
             <div class="flex flex-wrap gap-4 items-center justify-between mb-5">
                 <h2 id="judulAksesori" class="text-2xl font-bold text-gray-900">Katalog Aksesori</h2>
                 <div class="flex flex-wrap gap-2 text-sm" role="group" aria-label="Kategori aksesori">
-                    @foreach(['all' => 'Semua'] + $kategoriAksesori->all() as $key => $nama)
+                    @foreach(['all' => 'Semua'] + $kategoriAksesori as $key => $nama)
                         <button type="button" data-accessory-filter="{{ $key }}"
                                 aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
                                 class="rounded-full px-4 py-2 font-medium bg-white border border-gray-300 hover:border-red-700">
@@ -772,13 +800,13 @@
             document.getElementById('modalPrice').textContent = data.price;
 
             document.getElementById('modalStock').textContent =
-                'Stok: ' + data.stock + ' Unit';
+                data.stock ? 'Stok: ' + data.stock + ' Unit' : 'Hubungi admin untuk cek stok.';
 
             const waLink = document.getElementById('modalWaLink');
 
             waLink.href = data.wa;
 
-            waLink.hidden = Number(data.stock) <= 0;
+            waLink.hidden = data.stock === '0';
 
             document.getElementById('detailModal').showModal();
 

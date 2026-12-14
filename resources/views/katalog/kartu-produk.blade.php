@@ -1,19 +1,19 @@
 @php
     $brand = $produk->merek ?? explode(' ', trim($produk->nama_laptop))[0];
     $harga = $produk->harga_jual ?? $produk->harga;
-    $label = $produk->kategori === 'laptop' ? $brand : ucfirst($produk->kategori);
+    $kategori = $contohAksesori[$produk->nama_laptop][0] ?? $produk->kategori ?? 'laptop';
+    $label = $kategoriAksesori[$kategori] ?? $brand;
     $hargaRupiah = 'Rp ' . number_format($harga, 0, ',', '.');
     $pesan = "Halo Admin TechLaptop, saya tertarik dengan {$produk->nama_laptop} seharga {$hargaRupiah}. Apakah produk ini masih tersedia?";
     $waUrl = 'https://wa.me/6281234567890?text=' . urlencode($pesan);
 @endphp
 
 <article class="product-card min-w-0 bg-white border border-gray-300 rounded-md overflow-hidden flex flex-col hover:border-red-400 transition-colors"
-         data-brand="{{ strtolower($brand) }}" data-category="{{ $produk->kategori }}"
-         data-search="{{ $produk->kategori }} {{ $produk->nama_laptop }} {{ $produk->spesifikasi }} {{ $brand }}"
+         data-brand="{{ strtolower($brand) }}" data-category="{{ $kategori }}"
+         data-search="{{ $kategori }} {{ $produk->nama_laptop }} {{ $produk->spesifikasi }} {{ $brand }}"
          data-price="{{ $harga }}" data-stock="{{ $produk->stok }}" data-order="{{ $loop->index }}">
     <div class="relative border-b border-gray-100">
-        <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama_laptop }}" loading="lazy"
-             class="w-full h-48 object-contain px-5 pt-8 pb-3">
+        @include('katalog.foto-produk', ['item' => $produk, 'kelas' => 'w-full h-48 object-contain px-5 pt-8 pb-3'])
         <span class="absolute top-3 left-3 text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded">
             {{ $label }}
         </span>
@@ -24,7 +24,9 @@
         <div class="mt-auto">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <p class="text-xl font-bold text-red-700">{{ $hargaRupiah }}</p>
-                <span class="text-xs text-green-800 bg-green-50 rounded px-2 py-1">Stok {{ $produk->stok }}</span>
+                @if(isset($produk->stok))
+                    <span class="text-xs text-green-800 bg-green-50 rounded px-2 py-1">Stok {{ $produk->stok }}</span>
+                @endif
             </div>
             <div class="grid grid-cols-2 gap-2 mt-4 text-sm font-semibold">
                 <button type="button" class="border rounded hover:bg-gray-50 py-2"
@@ -34,7 +36,7 @@
                         onclick="openDetailModal(this)">Detail</button>
                 <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
                    class="bg-red-700 hover:bg-red-800 text-white text-center rounded py-2">
-                    <i class="fa-brands fa-whatsapp mr-1" aria-hidden="true"></i> Pesan
+                    <i class="fa-brands fa-whatsapp mr-1" aria-hidden="true"></i> {{ isset($produk->stok) ? 'Pesan' : 'Cek stok' }}
                 </a>
             </div>
         </div>

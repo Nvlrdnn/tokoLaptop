@@ -2,32 +2,23 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CustomerAuthController;
-use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\GudangController;
 use App\Http\Controllers\TransaksiController;
 use App\Models\Gudang;
 
+// 1. Halaman Depan: Promosi & Katalog Laptop (Publik)
 Route::get('/', function () {
-    $produk = Gudang::where('stok', '>', 0)->latest()->orderByDesc('id')->get();
-    [$laptops, $aksesori] = $produk->partition(fn ($item) => $item->kategori === 'laptop');
-    $kategoriAksesori = collect(Gudang::KATEGORI)->except('laptop');
-
-    return view('katalog.index', compact('laptops', 'aksesori', 'kategoriAksesori'));
+    // Mengambil semua data laptop dari tabel gudang yang stoknya lebih dari 0
+    $laptops = Gudang::where('stok', '>', 0)->latest()->get();
+    return view('katalog.index', compact('laptops'));
 })->name('katalog.index');
 
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.post');
-    Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.post');
+// 2. Route Autentikasi Staff
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/staff/login', [StaffAuthController::class, 'showLogin'])->name('staff.login');
-    Route::post('/staff/login', [StaffAuthController::class, 'login'])->name('staff.login.post');
-});
-
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
-
+// 3. Route Khusus Staff (Auth & Role) - Tetap sama seperti sebelumnya
 Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:admin_gudang,bos'])->group(function () {
         Route::get('/gudang', [GudangController::class, 'index'])->name('gudang.index');
