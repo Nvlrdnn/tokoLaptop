@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerAuthController;
+use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\GudangController;
 use App\Http\Controllers\TransaksiController;
 use App\Models\Gudang;
@@ -14,10 +16,16 @@ Route::get('/', function () {
     return view('katalog.index', compact('laptops', 'aksesori', 'kategoriAksesori'));
 })->name('katalog.index');
 
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::get('/staff/login', [AuthController::class, 'showLoginForm'])->name('staff.login');
-Route::post('/staff/login', [AuthController::class, 'login'])->name('staff.login.post');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.post');
+    Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.post');
+
+    Route::get('/staff/login', [StaffAuthController::class, 'showLogin'])->name('staff.login');
+    Route::post('/staff/login', [StaffAuthController::class, 'login'])->name('staff.login.post');
+});
+
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth'])->group(function () {

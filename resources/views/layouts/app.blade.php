@@ -332,7 +332,7 @@
 
                 @else
 
-                    <a href="{{ route('login') }}"
+                    <a href="{{ route('staff.login') }}"
                        class="btn-primary">
 
                         Login Staff
