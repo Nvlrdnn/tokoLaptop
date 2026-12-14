@@ -27,6 +27,7 @@
             background: rgba(0, 0, 0, 0.5);
         }
 
+        [data-accessory-filter][aria-pressed="true"],
         .brand-btn.active {
             background: #b91c1c;
             color: white;
@@ -66,19 +67,38 @@
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col">
 
     @php
-        $kategoriAksesori = ['mouse' => 'Mouse', 'keyboard' => 'Keyboard', 'mousepad' => 'Mousepad', 'headset' => 'Headset'];
+        $kategoriAksesori = ['mouse' => 'Mouse', 'keyboard' => 'Keyboard', 'mousepad' => 'Mousepad', 'headphone' => 'Headphone'];
+        // Nama produk => kategori, harga contoh, ringkasan, penggunaan.
         $contohAksesori = [
-            'Logitech G102 LIGHTSYNC' => ['mouse', 229000, 'Mouse gaming berkabel dengan lampu RGB dan enam tombol.'],
-            'Logitech K120' => ['keyboard', 149000, 'Keyboard USB ukuran penuh dengan tombol angka terpisah.'],
-            'SteelSeries QcK Medium' => ['mousepad', 199000, 'Mousepad kain hitam dengan alas karet antiselip.'],
-            'Logitech H111' => ['headset', 169000, 'Headset stereo dengan mikrofon putar dan konektor audio 3,5 mm.'],
+            'Razer DeathAdder Essential' => ['mouse', 299000, 'Sensor optik 6.400 DPI • 5 tombol • Bentuk ergonomis untuk tangan kanan.', 'Gaming'],
+            'ASUS Marshmallow KW100' => ['keyboard', 699000, 'Tombol senyap • Bluetooth • Beralih di antara tiga perangkat tanpa ganti keyboard.', 'Silent'],
+            'Logitech Desk Mat Studio Series' => ['mousepad', 349000, 'Permukaan kain halus • Alas antiselip • Lapisan tahan percikan untuk meja kerja.', 'Normal'],
+            'Soundcore Q20i' => ['headphone', 649000, 'Peredam bising aktif hibrida • Bluetooth • Dengarkan musik hingga 40 jam dengan ANC.', 'Silent'],
+            'ASUS Marshmallow MD100' => ['mouse', 429000, 'Klik senyap • Bluetooth dan USB 2,4 GHz • Desain tipis untuk dibawa ke kampus.', 'Silent'],
+            'Keychron K2 Ultra 8K' => ['keyboard', 2199000, 'Keyboard mekanis 75% • Polling rate hingga 8.000 Hz • Lebih banyak ruang untuk mouse.', 'Gaming'],
+            'Razer Gigantus V2 Medium' => ['mousepad', 199000, 'Kain tenun mikro • Alas karet • Ukuran 360 × 275 mm untuk kontrol mouse yang presisi.', 'Gaming'],
+            'Logitech H151' => ['headphone', 229000, 'Audio stereo • Jack 3,5 mm • Atur volume dan mikrofon lewat tombol di kabel.', 'Normal'],
+            'Xiaomi Wireless Mouse Lite 2' => ['mouse', 129000, 'Koneksi nirkabel 2,4 GHz • Bentuk ringkas • Praktis untuk belajar dan bekerja.', 'Normal'],
+            'SteelSeries Apex 3' => ['keyboard', 999000, 'Tombol gaming rendah suara • RGB 10 zona • Sandaran tangan magnetis.', 'Gaming'],
+            'IKEA SUSIG' => ['mousepad', 249000, 'Alas meja dari gabus • Membantu meredam suara ketikan dan melindungi permukaan meja.', 'Silent'],
+            'Razer BlackShark V2 X' => ['headphone', 699000, 'Driver 50 mm • Mikrofon terarah • Bantalan empuk untuk sesi bermain yang panjang.', 'Gaming'],
+            'SteelSeries Rival 3 Wireless' => ['mouse', 749000, 'Sensor TrueMove Air • Bluetooth dan 2,4 GHz • Bisa dipakai untuk main dan kerja.', 'Gaming'],
+            'Logitech Wave Keys' => ['keyboard', 1099000, 'Bentuk bergelombang • Sandaran tangan empuk • Posisi mengetik lebih alami.', 'Normal'],
+            'ASUS TUF Gaming P1' => ['mousepad', 159000, 'Permukaan kain tahan air • Tepi dijahit • Alas karet menjaga posisi saat bermain.', 'Gaming'],
+            'Sennheiser HD 560S' => ['headphone', 2999000, 'Desain terbuka • Koneksi kabel • Suara natural untuk menikmati detail musik di rumah.', 'Normal'],
+            'Logitech M196' => ['mouse', 149000, 'Bluetooth tanpa dongle • Bentuk simetris • Nyaman untuk pengguna tangan kanan dan kiri.', 'Normal'],
+            'Razer Ornata V3 X' => ['keyboard', 649000, 'Tombol membran senyap • Profil rendah • Sandaran tangan dan pencahayaan RGB.', 'Silent'],
+            'Keychron Desk Mat' => ['mousepad', 399000, 'Alas lebar untuk keyboard dan mouse • Permukaan halus dengan dasar karet antiselip.', 'Normal'],
+            'SteelSeries Arctis Nova 1' => ['headphone', 1099000, 'Mikrofon tarik • Jack 3,5 mm • Bantalan ringan untuk bermain di PC dan konsol.', 'Gaming'],
         ];
 
-        // Gunakan data stok yang diberikan katalog jika produk sudah ada di gudang.
+        // Gudang berkategori hanya menampilkan produk yang tersedia. Data contoh untuk versi tanpa kategori.
+        $gunakanContoh = !$laptops->contains(fn ($item) => isset($item->kategori));
         [$aksesori, $laptops] = $laptops->toBase()->partition(fn ($item) =>
-            isset($kategoriAksesori[$item->kategori ?? '']) || isset($contohAksesori[$item->nama_laptop])
+            isset($kategoriAksesori[$item->kategori ?? '']) || ($item->kategori ?? '') === 'headset'
+            || isset($contohAksesori[$item->nama_laptop])
         );
-        foreach ($contohAksesori as $nama => [$jenis, $harga, $deskripsi]) {
+        foreach (($gunakanContoh ? $contohAksesori : []) as $nama => [$jenis, $harga, $deskripsi]) {
             if (!$aksesori->contains('nama_laptop', $nama)) {
                 $aksesori->push((object) [
                     'nama_laptop' => $nama,
@@ -436,7 +456,10 @@
 
         <section id="aksesori" class="mt-10 pt-6 border-t border-gray-300 scroll-mt-4" aria-labelledby="judulAksesori">
             <div class="flex flex-wrap gap-4 items-center justify-between mb-5">
-                <h2 id="judulAksesori" class="text-2xl font-bold text-gray-900">Katalog Aksesori</h2>
+                <div>
+                    <h2 id="judulAksesori" class="text-2xl font-bold text-gray-900">Katalog Aksesori</h2>
+                    <p id="accessoryCount" class="text-sm text-gray-600" role="status">{{ $aksesori->count() }} aksesori ditemukan</p>
+                </div>
                 <div class="flex flex-wrap gap-2 text-sm" role="group" aria-label="Kategori aksesori">
                     @foreach(['all' => 'Semua'] + $kategoriAksesori as $key => $nama)
                         <button type="button" data-accessory-filter="{{ $key }}"
@@ -446,6 +469,15 @@
                         </button>
                     @endforeach
                 </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
+                <label for="accessoryUse" class="font-medium text-gray-700">Penggunaan</label>
+                <select id="accessoryUse" class="rounded-md border border-gray-300 bg-white px-3 py-2 focus:ring-2 focus:ring-red-700">
+                    <option value="all">Semua tipe</option>
+                    <option>Gaming</option>
+                    <option>Silent</option>
+                    <option>Normal</option>
+                </select>
             </div>
             <div id="accessoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 @foreach($aksesori as $produk)
@@ -708,6 +740,8 @@
         const accessoryGrid = document.getElementById('accessoryGrid');
         const accessories = Array.from(accessoryGrid.querySelectorAll('.product-card'));
         const categoryButtons = document.querySelectorAll('[data-accessory-filter]');
+        const accessoryUse = document.getElementById('accessoryUse');
+        accessoryUse.addEventListener('change', filterProducts);
         let category = 'all';
 
         function filterProducts() {
@@ -725,14 +759,18 @@
                 if (!card.hidden) laptopCount++;
             });
 
+            let accessoryCount = 0;
             accessories.forEach(card => {
                 const matchCategory = category === 'all' || card.dataset.category === category;
-                card.hidden = !(matches(card) && matchCategory);
+                const matchUse = accessoryUse.value === 'all' || card.dataset.usage === accessoryUse.value;
+                card.hidden = !(matches(card) && matchCategory && matchUse);
+                if (!card.hidden) accessoryCount++;
             });
 
             document.getElementById('productCount').textContent = laptopCount + ' laptop ditemukan';
             document.getElementById('emptyCatalog').hidden = laptopCount > 0;
-            document.getElementById('emptyAccessories').hidden = accessories.some(card => !card.hidden);
+            document.getElementById('accessoryCount').textContent = accessoryCount + ' aksesori ditemukan';
+            document.getElementById('emptyAccessories').hidden = accessoryCount > 0;
         }
 
         function pilihKategori(key) {
@@ -744,6 +782,7 @@
         }
 
         function resetKatalog() {
+            accessoryUse.value = 'all';
             search.value = '';
             pilihKategori('all');
             filterByBrand('all');
@@ -762,6 +801,7 @@
         document.querySelectorAll('[data-accessory-link]').forEach(link => {
             link.addEventListener('click', () => {
                 search.value = '';
+                accessoryUse.value = 'all';
                 pilihKategori(link.dataset.accessoryLink);
             });
         });
@@ -829,6 +869,7 @@
         });
 
         search.addEventListener('input', () => {
+            accessoryUse.value = 'all';
             pilihKategori('all');
             filterByBrand('all');
         });

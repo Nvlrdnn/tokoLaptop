@@ -2,6 +2,8 @@
     $brand = $produk->merek ?? explode(' ', trim($produk->nama_laptop))[0];
     $harga = $produk->harga_jual ?? $produk->harga;
     $kategori = $contohAksesori[$produk->nama_laptop][0] ?? $produk->kategori ?? 'laptop';
+    if ($kategori === 'headset') $kategori = 'headphone';
+    $penggunaan = $contohAksesori[$produk->nama_laptop][3] ?? '';
     $label = $kategoriAksesori[$kategori] ?? $brand;
     $hargaRupiah = 'Rp ' . number_format($harga, 0, ',', '.');
     $pesan = "Halo Admin TechLaptop, saya tertarik dengan {$produk->nama_laptop} seharga {$hargaRupiah}. Apakah produk ini masih tersedia?";
@@ -10,13 +12,19 @@
 
 <article class="product-card min-w-0 bg-white border border-gray-300 rounded-md overflow-hidden flex flex-col hover:border-red-400 transition-colors"
          data-brand="{{ strtolower($brand) }}" data-category="{{ $kategori }}"
-         data-search="{{ $kategori }} {{ $produk->nama_laptop }} {{ $produk->spesifikasi }} {{ $brand }}"
+         data-usage="{{ $penggunaan }}"
+         data-search="{{ $penggunaan }} {{ $kategori }} {{ $produk->nama_laptop }} {{ $produk->spesifikasi }} {{ $brand }}"
          data-price="{{ $harga }}" data-stock="{{ $produk->stok }}" data-order="{{ $loop->index }}">
     <div class="relative border-b border-gray-100">
         @include('katalog.foto-produk', ['item' => $produk, 'kelas' => 'w-full h-48 object-contain px-5 pt-8 pb-3'])
         <span class="absolute top-3 left-3 text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded">
             {{ $label }}
         </span>
+        @if($penggunaan)
+            <span class="absolute top-3 right-3 text-xs font-medium text-red-800 bg-red-50 px-2 py-1 rounded">
+                {{ $penggunaan }}
+            </span>
+        @endif
     </div>
     <div class="flex flex-col flex-1 p-4">
         <h3 class="font-semibold text-gray-900">{{ $produk->nama_laptop }}</h3>
@@ -30,7 +38,7 @@
             </div>
             <div class="grid grid-cols-2 gap-2 mt-4 text-sm font-semibold">
                 <button type="button" class="border rounded hover:bg-gray-50 py-2"
-                        data-title="{{ $produk->nama_laptop }}" data-brand="{{ $label }}"
+                        data-title="{{ $produk->nama_laptop }}" data-brand="{{ $penggunaan ? $label . ' • ' . $penggunaan : $label }}"
                         data-specs="{{ $produk->spesifikasi }}" data-price="{{ $hargaRupiah }}"
                         data-stock="{{ $produk->stok }}" data-wa="{{ $waUrl }}"
                         onclick="openDetailModal(this)">Detail</button>
