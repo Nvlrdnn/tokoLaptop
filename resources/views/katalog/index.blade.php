@@ -7,7 +7,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>TechLaptop Store - Katalog Laptop</title>
+    <title>TechLaptop Store - Katalog Laptop dan Aksesori</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -54,6 +54,11 @@
                 to { opacity: 1; transform: translateX(0); }
             }
         }
+        #aksesori [aria-pressed="true"] {
+            color: white;
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
     </style>
 
 </head>
@@ -97,7 +102,7 @@
                     </h1>
 
                     <p class="text-xs text-gray-500">
-                        Pusat Penjualan Laptop
+                        Laptop dan Aksesori
                     </p>
 
                 </div>
@@ -109,12 +114,12 @@
 
                 <input type="search"
                        id="searchInput"
-                       placeholder="Cari laptop, merek, atau spesifikasi..."
-                       aria-label="Cari laptop"
+                       placeholder="Cari laptop, aksesori, atau spesifikasi..."
+                       aria-label="Cari produk"
                        class="w-full border border-gray-300 rounded-l px-4 py-2.5 text-sm focus:outline-none focus:border-red-600">
 
                 <button type="button"
-                        onclick="filterLaptops()"
+                        onclick="cariProduk()"
                         aria-label="Cari"
                         class="bg-red-700 hover:bg-red-800 text-white px-5 rounded-r">
 
@@ -128,27 +133,27 @@
             <div>
 
                 @auth
-
-                    <a href="{{ auth()->user()->role === 'kasir' ? route('transaksi.index') : route('gudang.index') }}"
-                       class="inline-flex items-center gap-2 border border-red-700 text-red-700 hover:bg-red-50 rounded px-4 py-2 text-sm font-semibold">
-
-                        <i class="fa-solid fa-gauge"></i>
-
-                        Dashboard
-
-                    </a>
-
+                    <div class="flex items-center gap-3">
+                        @if(Auth::user()->role === 'pelanggan')
+                            <a href="{{ route('pesanan.history') }}" class="text-sm font-medium text-red-700 hover:underline">
+                                Pesanan Saya
+                            </a>
+                        @endif
+                        <span class="text-sm font-medium text-slate-700">{{ Auth::user()->name }}</span>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="border border-red-700 text-red-700 hover:bg-red-700 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
                 @else
-
-                    <a href="{{ route('login') }}"
-                       class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-100 rounded px-4 py-2 text-sm font-semibold">
-
-                        <i class="fa-solid fa-user"></i>
-
-                        Login Staff
-
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-700" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                        </svg>
+                        Login
                     </a>
-
                 @endauth
 
             </div>
@@ -161,12 +166,17 @@
             <nav class="max-w-7xl mx-auto px-4 flex flex-wrap text-sm font-medium">
 
                 <a href="#katalog-produk"
-                   onclick="filterByBrand('all')"
+                   onclick="resetKatalog()"
                    class="bg-red-700 text-white px-5 py-3">
 
                     <i class="fa-solid fa-list mr-2"></i>
                     Semua Produk
 
+                </a>
+
+                <a href="#aksesori" data-accessory-link="all"
+                   class="px-5 py-3 hover:bg-gray-100 hover:text-red-700">
+                    <i class="fa-solid fa-headphones mr-1" aria-hidden="true"></i> Aksesori
                 </a>
 
                 @foreach(['ASUS', 'Lenovo', 'Acer', 'HP', 'Apple', 'MSI', 'Dell'] as $brand)
@@ -370,141 +380,9 @@
                 <div id="laptopGrid"
                      class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
 
-                    @foreach($laptops as $laptop)
-
-                        @php
-
-                            $brand = $laptop->merek
-                                ?? explode(' ', trim($laptop->nama_laptop))[0];
-
-                            $harga = $laptop->harga_jual ?? $laptop->harga;
-
-                            $waMessage = urlencode(
-                                "Halo Admin TechLaptop, saya tertarik dengan:\n"
-                                . $laptop->nama_laptop
-                                . "\nHarga: Rp "
-                                . number_format($harga, 0, ',', '.')
-                                . "\nApakah unit ini masih tersedia?"
-                            );
-
-                            $waUrl = 'https://wa.me/6281234567890?text=' . $waMessage;
-
-                        @endphp
-
-                        <article class="laptop-card bg-white border border-gray-300 rounded-md overflow-hidden flex flex-col hover:border-red-400"
-                                 data-brand="{{ strtolower($brand) }}"
-                                 data-search="{{ $laptop->nama_laptop }} {{ $laptop->spesifikasi ?? '' }} {{ $brand }}"
-                                 data-price="{{ $harga }}"
-                                 data-stock="{{ $laptop->stok }}"
-                                 data-order="{{ $loop->index }}">
-
-                            <!-- Gambar Produk -->
-                            <div class="h-40 bg-gray-50 border-b border-gray-200 flex items-center justify-center relative">
-
-                                <img src="{{ $laptop->gambar_url }}"
-                                     alt="{{ $laptop->nama_laptop }}"
-                                     loading="lazy"
-                                     class="w-full h-full object-contain bg-white">
-
-                                <span class="absolute top-3 left-3 text-xs font-semibold bg-white border px-2 py-1 rounded">
-
-                                    {{ strtoupper($brand) }}
-
-                                </span>
-
-                            </div>
-
-                            <div class="p-4 flex flex-col flex-1">
-
-                                <h3 class="font-semibold text-gray-900 mb-2">
-
-                                    {{ $laptop->nama_laptop }}
-
-                                </h3>
-
-                                <p class="text-xs text-gray-500 line-clamp-3 mb-4">
-
-                                    {{ $laptop->spesifikasi ?? 'Hubungi toko untuk informasi spesifikasi.' }}
-
-                                </p>
-
-                                <p class="text-xl font-bold text-red-700 mb-2">
-
-                                    Rp {{ number_format($harga, 0, ',', '.') }}
-
-                                </p>
-
-                                <div class="mb-4">
-
-                                    @if($laptop->stok > 0)
-
-                                        <span class="text-xs bg-green-100 text-green-800 rounded px-2 py-1">
-
-                                            Stok: {{ $laptop->stok }} Unit
-
-                                        </span>
-
-                                    @else
-
-                                        <span class="text-xs bg-red-100 text-red-700 rounded px-2 py-1">
-
-                                            Stok Habis
-
-                                        </span>
-
-                                    @endif
-
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-2 mt-auto">
-
-                                    <button type="button"
-                                            data-title="{{ $laptop->nama_laptop }}"
-                                            data-brand="{{ $brand }}"
-                                            data-specs="{{ $laptop->spesifikasi ?? '-' }}"
-                                            data-price="Rp {{ number_format($harga, 0, ',', '.') }}"
-                                            data-stock="{{ $laptop->stok }}"
-                                            data-wa="{{ $waUrl }}"
-                                            onclick="openDetailModal(this)"
-                                            class="border border-gray-300 hover:bg-gray-100 py-2 rounded text-sm font-medium">
-
-                                        Detail
-
-                                    </button>
-
-                                    @if($laptop->stok > 0)
-
-                                        <a href="{{ $waUrl }}"
-                                           target="_blank"
-                                           rel="noopener noreferrer"
-                                           class="bg-red-700 hover:bg-red-800 text-white text-center py-2 rounded text-sm font-medium">
-
-                                            <i class="fa-brands fa-whatsapp mr-1"></i>
-
-                                            Pesan
-
-                                        </a>
-
-                                    @else
-
-                                        <button type="button"
-                                                disabled
-                                                class="bg-gray-200 text-gray-500 py-2 rounded text-sm cursor-not-allowed">
-
-                                            Habis
-
-                                        </button>
-
-                                    @endif
-
-                                </div>
-
-                            </div>
-
-                        </article>
-
+                    @foreach($laptops as $produk)
+                        @include('katalog.kartu-produk')
                     @endforeach
-
                 </div>
 
                 <div id="emptyCatalog"
@@ -527,6 +405,29 @@
 
         </section>
 
+        <section id="aksesori" class="mt-10 pt-6 border-t border-gray-300 scroll-mt-4" aria-labelledby="judulAksesori">
+            <div class="flex flex-wrap gap-4 items-center justify-between mb-5">
+                <h2 id="judulAksesori" class="text-2xl font-bold text-gray-900">Katalog Aksesori</h2>
+                <div class="flex flex-wrap gap-2 text-sm" role="group" aria-label="Kategori aksesori">
+                    @foreach(['all' => 'Semua'] + $kategoriAksesori->all() as $key => $nama)
+                        <button type="button" data-accessory-filter="{{ $key }}"
+                                aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+                                class="rounded-full px-4 py-2 font-medium bg-white border border-gray-300 hover:border-red-700">
+                            {{ $nama }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+            <div id="accessoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                @foreach($aksesori as $produk)
+                    @include('katalog.kartu-produk')
+                @endforeach
+            </div>
+            <p id="emptyAccessories" hidden class="text-center py-10 bg-white border rounded-md text-gray-600">
+                Tidak ada aksesori yang cocok.
+            </p>
+        </section>
+
     </main>
 
     <!-- Footer -->
@@ -543,10 +444,20 @@
                 </h3>
 
                 <p class="text-gray-500 mt-1">
-                    Pusat Penjualan Laptop dan Aksesoris
+                    Pusat Penjualan Laptop dan Aksesori
                 </p>
 
             </div>
+
+            <nav aria-label="Katalog di bagian bawah" class="text-gray-600">
+                <h3 class="font-semibold text-gray-900 mb-2">Katalog</h3>
+                <div class="flex flex-wrap gap-x-4 gap-y-2">
+                    <a href="#katalog-produk" onclick="resetKatalog()" class="hover:text-red-700">Laptop</a>
+                    @foreach($kategoriAksesori as $key => $nama)
+                        <a href="#aksesori" data-accessory-link="{{ $key }}" class="hover:text-red-700">{{ $nama }}</a>
+                    @endforeach
+                </div>
+            </nav>
 
             <div class="text-gray-600">
 
@@ -581,7 +492,7 @@
         <div class="bg-gray-200 px-5 py-4 flex justify-between items-center border-b">
 
             <h3 class="font-bold text-lg">
-                Detail Laptop
+                Detail Produk
             </h3>
 
             <button type="button"
@@ -744,7 +655,7 @@
         const grid = document.getElementById('laptopGrid');
 
         const cards = Array.from(
-            document.querySelectorAll('.laptop-card')
+            grid.querySelectorAll('.product-card')
         );
 
         function filterByBrand(brand) {
@@ -760,81 +671,93 @@
 
             });
 
-            filterLaptops();
+            filterProducts();
 
         }
 
-        function filterLaptops() {
+        const search = document.getElementById('searchInput');
+        const accessoryGrid = document.getElementById('accessoryGrid');
+        const accessories = Array.from(accessoryGrid.querySelectorAll('.product-card'));
+        const categoryButtons = document.querySelectorAll('[data-accessory-filter]');
+        let category = 'all';
 
-            const keyword = document.getElementById('searchInput')
-                .value.toLowerCase().trim();
+        function filterProducts() {
+            const keyword = search.value.trim().toLowerCase();
+            const availableOnly = document.getElementById('availableOnly').checked;
+            const matches = card => card.dataset.search.toLowerCase().includes(keyword)
+                && (!availableOnly || Number(card.dataset.stock) > 0);
 
-            const availableOnly =
-                document.getElementById('availableOnly').checked;
-
-            let count = 0;
-
+            let laptopCount = 0;
             cards.forEach(card => {
-
-                const nama = card.dataset.search.toLowerCase();
-
-                const brand = card.dataset.brand.toLowerCase();
-
-                const stok = Number(card.dataset.stock);
-
-                const cocokNama = nama.includes(keyword);
-
-                const cocokBrand =
-                    currentBrand === 'all' ||
-                    brand === currentBrand ||
-                    (currentBrand === 'apple' && brand === 'macbook');
-
-                const cocokStok =
-                    !availableOnly || stok > 0;
-
-                card.hidden = !(cocokNama && cocokBrand && cocokStok);
-
-                if (!card.hidden) {
-                    count++;
-                }
-
+                const brand = card.dataset.brand;
+                const matchBrand = currentBrand === 'all' || currentBrand === brand
+                    || (currentBrand === 'apple' && brand === 'macbook');
+                card.hidden = !(matches(card) && matchBrand);
+                if (!card.hidden) laptopCount++;
             });
 
-            document.getElementById('productCount').textContent =
-                count + ' produk ditemukan';
+            accessories.forEach(card => {
+                const matchCategory = category === 'all' || card.dataset.category === category;
+                card.hidden = !(matches(card) && matchCategory);
+            });
 
-            document.getElementById('emptyCatalog').hidden =
-                count !== 0;
-
+            document.getElementById('productCount').textContent = laptopCount + ' laptop ditemukan';
+            document.getElementById('emptyCatalog').hidden = laptopCount > 0;
+            document.getElementById('emptyAccessories').hidden = accessories.some(card => !card.hidden);
         }
+
+        function pilihKategori(key) {
+            category = key;
+            categoryButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.accessoryFilter === key));
+            });
+            filterProducts();
+        }
+
+        function resetKatalog() {
+            search.value = '';
+            pilihKategori('all');
+            filterByBrand('all');
+        }
+
+        function cariProduk() {
+            filterProducts();
+            const onlyAccessories = !cards.some(card => !card.hidden) && accessories.some(card => !card.hidden);
+            document.getElementById(onlyAccessories ? 'aksesori' : 'katalog-produk').scrollIntoView();
+        }
+
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => pilihKategori(button.dataset.accessoryFilter));
+        });
+
+        document.querySelectorAll('[data-accessory-link]').forEach(link => {
+            link.addEventListener('click', () => {
+                search.value = '';
+                pilihKategori(link.dataset.accessoryLink);
+            });
+        });
+
+        search.addEventListener('keydown', event => {
+            if (event.key === 'Enter') cariProduk();
+        });
 
         function sortProducts() {
-
             const sort = document.getElementById('sortPrice').value;
-
-            const sorted = [...cards].sort((a, b) => {
-
-                if (sort === 'asc') {
-                    return Number(a.dataset.price) - Number(b.dataset.price);
-                }
-
-                if (sort === 'desc') {
-                    return Number(b.dataset.price) - Number(a.dataset.price);
-                }
-
-                return Number(a.dataset.order) - Number(b.dataset.order);
-
-            });
-
-            sorted.forEach(card => grid.appendChild(card));
-
+            for (const [container, products] of [[grid, cards], [accessoryGrid, accessories]]) {
+                const sorted = [...products].sort((a, b) => {
+                    if (sort === 'asc') return Number(a.dataset.price) - Number(b.dataset.price);
+                    if (sort === 'desc') return Number(b.dataset.price) - Number(a.dataset.price);
+                    return Number(a.dataset.order) - Number(b.dataset.order);
+                });
+                sorted.forEach(card => container.appendChild(card));
+            }
         }
 
         function openDetailModal(button) {
 
             const data = button.dataset;
 
-            const productImage = button.closest('.laptop-card').querySelector('img');
+            const productImage = button.closest('.product-card').querySelector('img');
             const modalImage = document.getElementById('modalImage');
             modalImage.src = productImage.src;
             modalImage.alt = productImage.alt;
@@ -876,16 +799,18 @@
 
         });
 
-        document.getElementById('searchInput')
-            .addEventListener('input', filterLaptops);
+        search.addEventListener('input', () => {
+            pilihKategori('all');
+            filterByBrand('all');
+        });
 
         document.getElementById('availableOnly')
-            .addEventListener('change', filterLaptops);
+            .addEventListener('change', filterProducts);
 
         document.getElementById('sortPrice')
             .addEventListener('change', sortProducts);
 
-        filterLaptops();
+        filterProducts();
 
     </script>
 

@@ -10,13 +10,22 @@ class Gudang extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['nama_laptop', 'spesifikasi', 'stok', 'harga'];
+    public const KATEGORI = [
+        'laptop' => 'Laptop',
+        'mouse' => 'Mouse',
+        'keyboard' => 'Keyboard',
+        'mousepad' => 'Mousepad',
+        'headset' => 'Headset',
+    ];
+
+    protected $fillable = ['nama_laptop', 'spesifikasi', 'stok', 'harga', 'kategori'];
 
     public function getGambarUrlAttribute()
     {
-        $path = 'images/laptops/' . Str::slug($this->nama_laptop) . '.jpg';
+        $folder = $this->kategori === 'laptop' ? 'laptops' : 'aksesori';
+        $path = 'images/' . $folder . '/' . Str::slug($this->nama_laptop) . '.jpg';
 
-        return asset(is_file(public_path($path)) ? $path : 'images/laptops/default.svg');
+        return asset(is_file(public_path($path)) ? $path : "images/{$folder}/default.svg");
     }
 
     public function penjualans()
