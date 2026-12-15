@@ -105,7 +105,11 @@
         ];
 
         $kategoriProduk = static function ($item) use ($infoAksesori) {
-            $kategori = $item->kategori ?? $infoAksesori[$item->nama_laptop][0] ?? 'laptop';
+            $kategori = strtolower(trim($item->kategori ?? ''));
+            // Produk lama bisa mendapat nilai bawaan "laptop" saat kolom kategori ditambahkan.
+            if ($kategori === '' || $kategori === 'laptop') {
+                return $infoAksesori[trim($item->nama_laptop)][0] ?? 'laptop';
+            }
             return $kategori === 'headset' ? 'headphone' : $kategori;
         };
 
