@@ -358,8 +358,8 @@
                     <hr class="my-5">
                     <label for="sortPrice-{{ $jenis }}" class="block font-semibold mb-3">Urutkan Harga</label>
                     <select id="sortPrice-{{ $jenis }}" class="w-full border border-gray-300 rounded p-2 text-sm">
-                        <option value="default">Default</option>
-                        <option value="asc">Termurah</option>
+                        <option value="default">Terbaru</option>
+                        <option value="asc" @selected(!$menuAksesori)>Termurah</option>
                         <option value="desc">Termahal</option>
                     </select>
                 </div>
@@ -682,7 +682,7 @@
             function reset(filter) {
                 availableOnly.checked = false;
                 if (accessoryUse) accessoryUse.value = 'all';
-                sortPrice.value = 'default';
+                sortPrice.value = isAccessory ? 'default' : 'asc';
                 sortProducts();
                 const selected = filterButtons.find(button => button.dataset.filter === filter);
                 selectFilter(selected?.dataset.filter ?? 'all');

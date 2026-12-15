@@ -48,6 +48,41 @@ class GudangSeeder extends Seeder
             ],
         ];
 
+        // Nama, spesifikasi, dan harga contoh. Stok awal hanya untuk produk baru.
+        $laptopTambahan = [
+            ['ASUS Vivobook Go 14 E410KA', 'Intel Celeron N4500 • RAM 8GB • SSD 256GB • Layar 14 inci FHD • Praktis untuk tugas harian.', 4799000],
+            ['Acer Aspire Lite 14 AL14-32P', 'Intel N150 • RAM 8GB DDR5 • SSD 512GB • Layar 14 inci WUXGA • Bobot 1,1 kg.', 5349000],
+            ['HP 14 Athlon Silver', 'AMD Athlon Silver 7120U • RAM 4GB • Penyimpanan 128GB • Layar 14 inci • Windows 11.', 6499000],
+            ['Lenovo IdeaPad Slim 3 15 N100', 'Intel N100 • RAM 4GB • Penyimpanan 128GB • Layar 15,6 inci FHD untuk belajar dan mengetik.', 6999000],
+            ['ASUS Vivobook Go 14 E1404FA', 'Ryzen 3 7320U • RAM 8GB • SSD 256GB • Layar 14 inci FHD • Sensor sidik jari.', 8499000],
+            ['Lenovo IdeaPad Slim 3 14', 'Ryzen 3 7320U • RAM 8GB • SSD 512GB • Layar 14 inci FHD • Keyboard dengan lampu latar.', 8999000],
+            ['HP 245 G10', 'Ryzen 5 7520U • RAM 8GB • SSD 512GB • Layar 14 inci FHD • Login dengan sidik jari.', 9299000],
+            ['Dell Latitude 5430', 'Core i3-1215U • RAM 16GB • SSD 256GB • Layar 14 inci FHD IPS • Windows 11 Pro.', 9499000],
+            ['ASUS ExpertBook P1 P1403CVA', 'Intel Core 3 100U • RAM 8GB DDR5 • SSD 512GB • Layar 14 inci FHD • Sensor sidik jari.', 10299000],
+            ['Dell 15 DC15255', 'Ryzen 7 7730U • RAM 16GB • SSD 512GB • Layar sentuh 15,6 inci FHD IPS.', 11799000],
+            ['HP OmniBook 3 15', 'Ryzen AI 5 330 • RAM 16GB • SSD 512GB • Layar sentuh 15,6 inci FHD • Sensor sidik jari.', 12699000],
+            ['MSI Thin 15 B13UC', 'Core i7-13620H • RAM 8GB • SSD 512GB • RTX 3050 4GB • Layar 15,6 inci FHD 144Hz.', 15400000],
+            ['Apple MacBook Air M4 13-inch', 'Apple M4 • CPU 10 inti dan GPU 8 inti • Memori 16GB • SSD 256GB • Layar Liquid Retina 13,6 inci.', 15999000],
+            ['HP Victus 15 FA2666TX', 'Core i5-13420H • RAM 16GB • SSD 512GB • RTX 3050 6GB • Layar 15,6 inci FHD 144Hz.', 16799000],
+            ['Lenovo IdeaPad Slim 5 16', 'Ryzen AI 7 350 • RAM 16GB • SSD 1TB • Radeon 860M • Layar sentuh 16 inci WUXGA.', 17999000],
+            ['Acer Nitro V 15 ANV15-52', 'Intel Core 7 240H • RAM 16GB • SSD 512GB • RTX 4050 6GB • Layar 15,6 inci FHD 180Hz.', 18999000],
+            ['ASUS Vivobook S 14 OLED S5406SA', 'Core Ultra 7 258V • RAM 32GB • SSD 1TB • Intel Arc 140V • Layar OLED 14 inci WUXGA.', 20499000],
+            ['ASUS TUF Gaming F16 FX608JMR', 'Core i7-14650HX • RAM 16GB • SSD 512GB • RTX 5060 8GB • Layar 16 inci WUXGA 165Hz.', 27999000],
+            ['Lenovo ThinkPad X1 Carbon Gen 13', 'Core Ultra 7 258V • RAM 32GB • SSD 1TB • Layar sentuh 14 inci WUXGA • Windows 11 Pro.', 38999000],
+            ['Lenovo Legion Pro 5i 16', 'Core Ultra 9 275HX • RAM 32GB • SSD 1TB • RTX 5060 8GB • Layar 16 inci untuk gaming.', 39999000],
+        ];
+
+        foreach ($laptopTambahan as [$nama, $spesifikasi, $harga]) {
+            $produk[] = [
+                'nama_laptop' => $nama,
+                'merek'       => explode(' ', $nama, 2)[0],
+                'spesifikasi' => $spesifikasi,
+                'harga'       => $harga,
+                'stok'        => 5,
+            ];
+        }
+
+
         // Nama, kategori, spesifikasi, dan harga aksesori.
         $aksesori = [
             ['Razer DeathAdder Essential', 'mouse', 'Sensor optik 6.400 DPI • 5 tombol • Bentuk ergonomis untuk tangan kanan.', 299000],
