@@ -233,12 +233,6 @@
                    class="flex-1 sm:flex-none text-center px-5 py-3 hover:bg-gray-100 hover:text-red-700">
                     <i class="fa-solid fa-headphones mr-2" aria-hidden="true"></i>Aksesori
                 </a>
-                <div class="hidden lg:flex ml-3 border-l pl-3">
-                    @foreach($pilihanFilter as $key => $nama)
-                        <a href="#{{ $idKatalog }}" data-nav-filter="{{ $key }}"
-                           class="px-4 py-2 hover:bg-gray-100 hover:text-red-700">{{ $nama }}</a>
-                    @endforeach
-                </div>
             </nav>
         </div>
 
@@ -712,15 +706,6 @@
 
         filterButtons.forEach(button => {
             button.addEventListener('click', () => selectFilter(button.dataset.filter));
-        });
-        document.querySelectorAll('[data-nav-filter]').forEach(link => {
-            link.addEventListener('click', event => {
-                event.preventDefault();
-                search.value = '';
-                if (accessoryUse) accessoryUse.value = 'all';
-                selectFilter(link.dataset.navFilter);
-                catalog.scrollIntoView();
-            });
         });
         search.addEventListener('input', filterProducts);
         search.addEventListener('keydown', event => {
