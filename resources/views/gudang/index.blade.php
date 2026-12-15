@@ -297,7 +297,7 @@
     </div>
 
     <form action="{{ route('gudang.store') }}"
-          method="POST"
+          method="POST" enctype="multipart/form-data"
           class="p-5 space-y-4">
 
         @csrf
@@ -360,6 +360,8 @@
                       required></textarea>
         </div>
 
+        @include('gudang.unggah-foto', ['mode' => 'Tambah'])
+
         <div class="flex justify-end gap-3 pt-3 border-t">
 
             <button type="button"
@@ -398,7 +400,7 @@
 
     </div>
 
-    <form id="editForm"
+    <form id="editForm" enctype="multipart/form-data"
           method="POST"
           class="p-5 space-y-4">
 
@@ -460,6 +462,8 @@
             <textarea name="spesifikasi" id="editSpesifikasi" class="form-input" rows="3" required></textarea>
         </div>
 
+        @include('gudang.unggah-foto', ['mode' => 'Edit'])
+
         <div class="flex justify-end gap-3 pt-3 border-t">
 
             <button type="button"
@@ -485,9 +489,34 @@
 @push('scripts')
 
 <script>
+    function tampilkanFoto(input) {
+        const preview = input.closest('form').querySelector('img');
+        const file = input.files[0];
+        if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
+        input.setCustomValidity('');
+        if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            input.setCustomValidity('Pilih foto JPG, PNG, atau WebP.');
+        } else if (file && file.size > 2 * 1024 * 1024) {
+            input.setCustomValidity('Ukuran foto maksimal 2 MB.');
+        }
+        const src = file && input.validity.valid ? URL.createObjectURL(file) : input.dataset.awal;
+        if (src) preview.src = src;
+        else preview.removeAttribute('src');
+        preview.hidden = !src;
+        if (!input.validity.valid) input.reportValidity();
+    }
+
+    document.querySelectorAll('input[name="gambar"]').forEach(input => {
+        input.addEventListener('change', () => tampilkanFoto(input));
+    });
+
     function openEditModal(button) {
 
         const data = button.dataset;
+        const foto = document.getElementById('gambarEdit');
+        foto.value = '';
+        foto.dataset.awal = button.closest('tr').querySelector('img').src;
+        tampilkanFoto(foto);
 
         document.getElementById('editForm').action = data.url;
         document.getElementById('editSpesifikasi').value = data.spesifikasi;

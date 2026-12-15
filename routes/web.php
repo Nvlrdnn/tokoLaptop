@@ -14,6 +14,9 @@ Route::get('/', function () {
     return view('katalog.index', compact('laptops'));
 })->name('katalog.index');
 
+Route::get('/foto-produk/{gudang}', [GudangController::class, 'foto'])
+    ->whereNumber('gudang')->name('produk.foto');
+
 Route::middleware('guest')->group(function () {
     // Login & Register User Publik (Pelanggan)
     Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
@@ -34,6 +37,7 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
     Route::get('/checkout/{id}', [OrderController::class, 'create'])->name('checkout.create');
     Route::post('/checkout/{id}', [OrderController::class, 'store'])->name('checkout.store');
     Route::get('/pesanan-saya', [OrderController::class, 'history'])->name('pesanan.history');
+    Route::get('/pesanan-saya/status', [OrderController::class, 'statuses'])->name('pesanan.status');
     Route::post('/pesanan-saya/{id}/batal', [OrderController::class, 'cancel'])->name('pesanan.cancel');
 });
 
