@@ -27,6 +27,11 @@
             background: rgba(0, 0, 0, 0.5);
         }
 
+        [data-dashboard-nav] [aria-pressed="true"] {
+            color: #b91c1c;
+            border-color: #b91c1c;
+        }
+
         [data-menu-katalog][aria-pressed="true"],
         .catalog-filter[aria-pressed="true"] {
             background: #b91c1c;
@@ -117,6 +122,14 @@
             'apple' => 'Apple', 'msi' => 'MSI', 'dell' => 'Dell',
         ];
         $katalog = ['laptop' => $laptop, 'aksesori' => $aksesori];
+        $nomorAdmin = '0812-3456-7890';
+        $waAdmin = 'https://wa.me/62' . substr(preg_replace('/\D/', '', $nomorAdmin), 1);
+        $jamOperasional = 'Setiap hari, 09.00–21.00 WIB';
+        $menuUtama = [
+            'katalog' => ['Katalog', 'fa-store'],
+            'profil' => ['Profil', 'fa-circle-info'],
+            'kontak' => ['Kontak Admin', 'fa-headset'],
+        ];
     @endphp
 
     <!-- Informasi Toko -->
@@ -129,10 +142,10 @@
                 Garansi Resmi
             </span>
 
-            <span>
-                <i class="fa-brands fa-whatsapp mr-1"></i>
-                Hubungi Kami: 0812-3456-7890
-            </span>
+            <button type="button" data-dashboard="kontak" class="hover:underline">
+                <i class="fa-brands fa-whatsapp mr-1" aria-hidden="true"></i>
+                Hubungi Kami: {{ $nomorAdmin }}
+            </button>
 
         </div>
 
@@ -141,17 +154,17 @@
     <!-- Navbar -->
     <header class="bg-white border-b border-gray-300">
 
-        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-5">
+        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3 lg:gap-5">
 
             <!-- Logo -->
             <a href="{{ route('katalog.index') }}"
                class="flex items-center gap-3">
 
-                <i class="fa-solid fa-laptop text-4xl text-red-700"></i>
+                <i class="fa-solid fa-laptop text-2xl sm:text-4xl text-red-700"></i>
 
                 <div>
 
-                    <h1 class="text-2xl font-bold text-gray-900">
+                    <h1 class="text-lg sm:text-2xl font-bold text-gray-900">
                         TechLaptop<span class="text-red-700"> Store</span>
                     </h1>
 
@@ -164,7 +177,7 @@
             </a>
 
             <!-- Pencarian -->
-            <div class="flex flex-1 min-w-[220px] max-w-xl order-3 md:order-none">
+            <div class="flex w-full lg:flex-1 lg:min-w-[220px] lg:max-w-xl order-3 lg:order-none">
 
                 <input type="search"
                        id="searchInput"
@@ -215,21 +228,34 @@
         </div>
 
         <div class="border-t border-gray-200">
-            <nav aria-label="Pilihan katalog" class="max-w-7xl mx-auto px-4 flex items-center text-sm font-medium">
-                @foreach($katalog as $jenis => $produkMenu)
-                    <button type="button" data-menu-katalog="{{ $jenis }}" aria-controls="panel-{{ $jenis }}"
-                            aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
-                            class="flex-1 sm:flex-none text-center px-5 py-3 hover:bg-gray-100 hover:text-red-700">
-                        <i class="fa-solid {{ $jenis === 'laptop' ? 'fa-laptop' : 'fa-headphones' }} mr-2" aria-hidden="true"></i>{{ ucfirst($jenis) }}
-                    </button>
-                @endforeach
-            </nav>
+            <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <nav aria-label="Menu utama" data-dashboard-nav class="flex text-sm font-semibold">
+                    @foreach($menuUtama as $id => [$label, $ikon])
+                        <button type="button" data-dashboard="{{ $id }}" aria-controls="{{ $id }}"
+                                aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+                                class="flex-1 sm:flex-none whitespace-nowrap border-b-[3px] border-transparent px-2 sm:px-4 py-4 hover:text-red-700">
+                            <i class="fa-solid {{ $ikon }} mr-2 hidden sm:inline" aria-hidden="true"></i>{{ $label }}
+                        </button>
+                    @endforeach
+                </nav>
+                <nav id="pilihanKatalog" aria-label="Pilihan katalog"
+                     class="flex rounded-md bg-gray-100 p-1 my-2 text-sm font-medium">
+                    @foreach($katalog as $jenis => $produkMenu)
+                        <button type="button" data-menu-katalog="{{ $jenis }}" aria-controls="panel-{{ $jenis }}"
+                                aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+                                class="flex-1 sm:flex-none rounded px-4 py-2 hover:text-red-700">
+                            <i class="fa-solid {{ $jenis === 'laptop' ? 'fa-laptop' : 'fa-headphones' }} mr-2" aria-hidden="true"></i>{{ ucfirst($jenis) }}
+                        </button>
+                    @endforeach
+                </nav>
+            </div>
         </div>
 
     </header>
 
     <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1">
 
+        <div id="katalog">
         @foreach($katalog as $jenis => $daftarProduk)
         @php
             $menuAksesori = $jenis === 'aksesori';
@@ -393,7 +419,10 @@
         </section>
         </div>
         @endforeach
+        </div>
 
+        @include('katalog.profil')
+        @include('katalog.kontak')
     </main>
 
     <!-- Footer -->
@@ -430,7 +459,7 @@
 
                 <p>Jam Operasional</p>
 
-                <p>Setiap Hari, 09.00 - 21.00 WIB</p>
+                <p>{{ $jamOperasional }}</p>
 
             </div>
 
@@ -438,7 +467,7 @@
 
                 <p>Hubungi Kami</p>
 
-                <p>0812-3456-7890</p>
+                <button type="button" data-dashboard="kontak" class="hover:text-red-700">{{ $nomorAdmin }}</button>
 
             </div>
 
@@ -563,7 +592,7 @@
             function updateTimer() {
                 clearInterval(timer);
                 play.textContent = paused ? 'Putar' : 'Jeda';
-                if (!paused && !document.hidden && !panel.hidden) {
+                if (!paused && !document.hidden && !panel.hidden && !catalogPage.hidden) {
                     timer = setInterval(() => show(1), 5000);
                 }
             }
@@ -615,6 +644,9 @@
             return updateTimer;
         }
 
+        const catalogPage = document.getElementById('katalog');
+        const catalogNav = document.getElementById('pilihanKatalog');
+        const navigation = document.querySelectorAll('[data-dashboard-nav] button');
         const search = document.getElementById('searchInput');
         const menus = document.querySelectorAll('[data-menu-katalog]');
         const panels = Array.from(document.querySelectorAll('[data-panel]'));
@@ -693,18 +725,33 @@
 
         const catalogs = new Map(panels.map(panel => [panel.dataset.panel, initCatalog(panel)]));
 
+        function showPage(page) {
+            navigation.forEach(button => {
+                const active = button.dataset.dashboard === page;
+                button.setAttribute('aria-pressed', String(active));
+                document.getElementById(button.dataset.dashboard).hidden = !active;
+                if (active) document.title = 'TechLaptop Store - ' + button.textContent.trim();
+            });
+            catalogNav.hidden = catalogPage.hidden;
+            timers.forEach(update => update?.());
+            if (!catalogPage.hidden) {
+                document.title += ' ' + (current === catalogs.get('aksesori') ? 'Aksesori' : 'Laptop');
+            }
+            history.replaceState({ ...history.state, dashboard: page }, '');
+        }
+
         function showCatalog(type, filter = 'all') {
             current = catalogs.get(type);
             menus.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.menuKatalog === type)));
             panels.forEach(panel => { panel.hidden = panel.dataset.panel !== type; });
-            timers.forEach(update => update?.());
+            showPage('katalog');
             search.value = '';
             search.placeholder = 'Cari ' + type + ', merek, atau spesifikasi...';
-            document.title = 'TechLaptop Store - Katalog ' + (type === 'aksesori' ? 'Aksesori' : 'Laptop');
             current.reset(filter);
         }
 
         function cariProduk() {
+            if (catalogPage.hidden) showPage('katalog');
             current.filterProducts();
             current.catalog.scrollIntoView();
         }
@@ -748,13 +795,39 @@
                 current.catalog.scrollIntoView();
             });
         });
-        search.addEventListener('input', () => current.filterProducts());
+        document.querySelectorAll('[data-dashboard]').forEach(button => {
+            button.addEventListener('click', () => {
+                showPage(button.dataset.dashboard);
+                window.scrollTo(0, 0);
+            });
+        });
+
+        const message = document.getElementById('pesanAdmin');
+        message.addEventListener('input', () => message.setCustomValidity(''));
+        document.getElementById('formKontak').addEventListener('submit', event => {
+            const body = message.value.trim();
+            if (!body) {
+                event.preventDefault();
+                message.setCustomValidity('Tulis pertanyaan Anda terlebih dahulu.');
+                message.reportValidity();
+                return;
+            }
+            const topic = document.getElementById('topik').value;
+            document.getElementById('teksWhatsApp').value =
+                'Halo Admin TechLaptop Store, saya ingin bertanya tentang ' + topic.toLowerCase() + '.\n\n' + body;
+        });
+
+        search.addEventListener('input', () => {
+            if (catalogPage.hidden) showPage('katalog');
+            current.filterProducts();
+        });
         search.addEventListener('keydown', event => {
             if (event.key === 'Enter') cariProduk();
         });
 
         // Buka tautan lama sekali, lalu simpan pilihan di riwayat tab tanpa mengubah alamat katalog.
         const url = new URL(location.href);
+        const lastPage = history.state?.dashboard;
         const requested = url.searchParams.get('katalog') ?? history.state?.katalog;
         const filter = url.searchParams.get('kategori') ?? history.state?.filter;
         if (url.searchParams.has('katalog') || url.searchParams.has('kategori') ||
@@ -762,6 +835,7 @@
             history.replaceState(history.state, '', url.pathname);
         }
         showCatalog(requested === 'aksesori' || url.hash === '#aksesori' ? 'aksesori' : 'laptop', filter);
+        if (lastPage === 'profil' || lastPage === 'kontak') showPage(lastPage);
 
     </script>
 

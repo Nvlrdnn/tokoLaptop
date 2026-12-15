@@ -6,7 +6,7 @@
     $label = $kategoriAksesori[$kategori] ?? $brand;
     $hargaRupiah = 'Rp ' . number_format($harga, 0, ',', '.');
     $pesan = "Halo Admin TechLaptop, saya tertarik dengan {$produk->nama_laptop} seharga {$hargaRupiah}. Apakah produk ini masih tersedia?";
-    $waUrl = 'https://wa.me/6281234567890?text=' . urlencode($pesan);
+    $waUrl = $waAdmin . '?text=' . urlencode($pesan);
 @endphp
 
 <article class="product-card min-w-0 bg-white border border-gray-300 rounded-md overflow-hidden flex flex-col hover:border-red-400 transition-colors"
