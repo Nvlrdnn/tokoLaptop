@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Foto produk belum tersedia">
+  <rect width="320" height="200" fill="white"/>
+  <g fill="none" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round">
+    <path d="M160 44 212 70V130L160 156 108 130V70Z"/>
+    <path d="m108 70 52 26 52-26M160 96v60m-26-99 52 26v24"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Inventaris Gudang Laptop')
+@section('title', 'Inventaris Gudang')
 
 @section('content')
 
@@ -30,7 +30,7 @@
         </h1>
 
         <p class="text-sm text-gray-500 mt-1">
-            Kelola data laptop, harga, dan ketersediaan stok.
+            Kelola data produk, harga, dan ketersediaan stok.
         </p>
     </div>
 
@@ -39,7 +39,7 @@
             class="btn-primary">
 
         <i class="fa-solid fa-plus mr-2"></i>
-        Tambah Laptop
+        Tambah Produk
 
     </button>
 
@@ -54,7 +54,7 @@
 
             <div>
                 <p class="text-sm text-gray-500">
-                    Jenis Laptop{{ $cakupan }}
+                    Jenis Produk{{ $cakupan }}
                 </p>
 
                 <h2 class="text-2xl font-bold mt-1">
@@ -62,7 +62,7 @@
                 </h2>
             </div>
 
-            <i class="fa-solid fa-laptop text-3xl text-gray-400"></i>
+            <i class="fa-solid fa-box-open text-3xl text-gray-400"></i>
 
         </div>
 
@@ -115,7 +115,7 @@
 
     <div class="panel-title">
         <i class="fa-solid fa-boxes-stacked mr-2"></i>
-        Data Stok Laptop
+        Data Stok Produk
     </div>
 
     <!-- Pencarian dan Filter -->
@@ -123,8 +123,8 @@
 
         <input type="search"
                id="searchGudang"
-               placeholder="Cari nama laptop atau spesifikasi..."
-               aria-label="Cari laptop"
+               placeholder="Cari nama produk atau spesifikasi..."
+               aria-label="Cari produk"
                class="form-input flex-1 min-w-[180px]">
 
         <select id="filterStok"
@@ -147,7 +147,7 @@
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Nama Laptop</th>
+                    <th>Nama Produk</th>
                     <th>Spesifikasi</th>
                     <th>Stok</th>
                     <th>Harga Unit</th>
@@ -160,7 +160,7 @@
                 @foreach($gudangs as $item)
 
                     <tr class="gudang-row"
-                        data-search="{{ $item->nama_laptop }} {{ $item->spesifikasi }}"
+                        data-search="{{ $item->kategori ?? '' }} {{ $item->nama_laptop }} {{ $item->spesifikasi }}"
                         data-stock="{{ $item->stok }}">
 
                         <td class="text-gray-500">
@@ -169,9 +169,13 @@
 
                         <td class="font-semibold">
                             <div class="flex items-center gap-3">
-                                <img src="{{ $item->gambar_url }}" alt="" width="72" height="44"
-                                     loading="lazy" class="w-[72px] h-11 object-contain rounded bg-white">
-                                <span>{{ $item->nama_laptop }}</span>
+                                @include('katalog.foto-produk', ['kelas' => 'w-[72px] h-11 object-contain rounded bg-white'])
+                                <div>
+                                    {{ $item->nama_laptop }}
+                                    @if(isset($item->kategori))
+                                        <p class="text-xs font-normal text-gray-500">{{ ucfirst($item->kategori) }}</p>
+                                    @endif
+                                </div>
                             </div>
                         </td>
 
@@ -214,6 +218,7 @@
                                 <button type="button"
                                         data-url="{{ \Illuminate\Support\Facades\Route::has('gudang.update') ? route('gudang.update', $item->id) : url('/gudang/' . $item->id) }}"
                                         data-nama="{{ $item->nama_laptop }}"
+                                        data-spesifikasi="{{ $item->spesifikasi }}"
                                         data-stok="{{ $item->stok }}"
                                         data-harga="{{ $item->harga }}"
                                         onclick="openEditModal(this)"
@@ -226,7 +231,7 @@
 
                                 <form action="{{ route('gudang.destroy', $item->id) }}"
                                       method="POST"
-                                      onsubmit="return confirm('Yakin ingin menghapus laptop ini dari gudang?')">
+                                      onsubmit="return confirm('Yakin ingin menghapus produk ini dari gudang?')">
 
                                     @csrf
                                     @method('DELETE')
@@ -251,7 +256,7 @@
 
                 <tr id="emptyGudang" hidden>
                     <td colspan="6" class="!text-center text-gray-500 !py-10">
-                        Tidak ada data laptop yang ditemukan.
+                        Tidak ada data produk yang ditemukan.
                     </td>
                 </tr>
 
@@ -273,12 +278,12 @@
 
 </section>
 
-<!-- Modal Tambah Laptop -->
+<!-- Modal Tambah Produk -->
 <dialog id="modalTambah" class="modal-box">
 
     <div class="panel-title flex justify-between items-center">
 
-        <span>Tambah Laptop Baru</span>
+        <span>Tambah Produk Baru</span>
 
         <button type="button"
                 onclick="document.getElementById('modalTambah').close()"
@@ -299,7 +304,7 @@
 
         <div>
             <label for="namaTambah" class="form-label">
-                Nama / Merek Laptop
+                Nama / Merek Produk
             </label>
 
             <input type="text"
@@ -366,7 +371,7 @@
             </button>
 
             <button type="submit" class="btn-primary">
-                Simpan Laptop
+                Simpan Produk
             </button>
 
         </div>
@@ -375,12 +380,12 @@
 
 </dialog>
 
-<!-- Modal Edit Laptop -->
+<!-- Modal Edit Produk -->
 <dialog id="editModal" class="modal-box">
 
     <div class="panel-title flex justify-between items-center">
 
-        <span>Edit Data Laptop</span>
+        <span>Edit Data Produk</span>
 
         <button type="button"
                 onclick="document.getElementById('editModal').close()"
@@ -403,7 +408,7 @@
         <div>
 
             <label for="editNama" class="form-label">
-                Nama Laptop
+                Nama Produk
             </label>
 
             <input type="text"
@@ -450,6 +455,11 @@
 
         </div>
 
+        <div>
+            <label for="editSpesifikasi" class="form-label">Spesifikasi</label>
+            <textarea name="spesifikasi" id="editSpesifikasi" class="form-input" rows="3" required></textarea>
+        </div>
+
         <div class="flex justify-end gap-3 pt-3 border-t">
 
             <button type="button"
@@ -480,6 +490,7 @@
         const data = button.dataset;
 
         document.getElementById('editForm').action = data.url;
+        document.getElementById('editSpesifikasi').value = data.spesifikasi;
         document.getElementById('editNama').value = data.nama;
         document.getElementById('editStok').value = data.stok;
         document.getElementById('editHarga').value = data.harga;

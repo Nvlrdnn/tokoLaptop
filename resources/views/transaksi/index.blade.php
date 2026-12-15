@@ -5,21 +5,21 @@
 @section('content')
 <header class="mb-6">
     <h1 class="text-2xl font-bold text-gray-900">Transaksi Kasir</h1>
-    <p class="mt-1 text-sm text-gray-500">Catat penjualan laptop dan lihat riwayat pembayaran.</p>
+    <p class="mt-1 text-sm text-gray-500">Catat penjualan produk dan lihat riwayat pembayaran.</p>
 </header>
 
 <section class="panel mb-6" aria-labelledby="judulPenjualan">
     <h2 class="panel-title" id="judulPenjualan">
-        <i class="fa-solid fa-cart-shopping mr-2" aria-hidden="true"></i>Penjualan Laptop
+        <i class="fa-solid fa-cart-shopping mr-2" aria-hidden="true"></i>Penjualan Produk
     </h2>
     <form action="{{ route('transaksi.store') }}" method="POST" id="formKasir"
           class="grid gap-5 p-4 sm:p-5 lg:grid-cols-3">
         @csrf
         <div class="min-w-0 space-y-4 lg:col-span-2">
             <div>
-                <label for="selectLaptop" class="form-label">Laptop dari gudang</label>
+                <label for="selectLaptop" class="form-label">Produk dari gudang</label>
                 <select name="gudang_id" id="selectLaptop" class="form-input" required>
-                    <option value="">{{ $laptops->isEmpty() ? 'Stok laptop kosong' : 'Pilih unit laptop' }}</option>
+                    <option value="">{{ $laptops->isEmpty() ? 'Stok produk kosong' : 'Pilih produk' }}</option>
                     @foreach($laptops as $laptop)
                         <option value="{{ $laptop->id }}" data-harga="{{ $laptop->harga }}"
                                 @selected(old('gudang_id') == $laptop->id)>
@@ -68,7 +68,7 @@
             <thead>
                 <tr>
                     <th scope="col">Kode transaksi</th>
-                    <th scope="col">Nama laptop</th>
+                    <th scope="col">Nama produk</th>
                     <th scope="col">Jumlah</th>
                     <th scope="col">Total</th>
                     <th scope="col">Bayar</th>
