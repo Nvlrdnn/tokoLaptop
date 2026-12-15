@@ -41,7 +41,7 @@
                         data-stock="{{ $produk->stok }}" data-wa="{{ $waUrl }}"
                         onclick="openDetailModal(this)">Detail</button>
                 <a href="{{ route('checkout.create', $produk->id) }}"
-                   class="bg-red-700 hover:bg-red-800 text-white text-center rounded py-2">
+                   class="bg-gray-100 text-gray-800 hover:bg-red-800 hover:text-white text-center rounded py-2 transition">
                     Beli
                 </a>
                 <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
