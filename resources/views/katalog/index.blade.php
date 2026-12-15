@@ -7,12 +7,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    @php
-        $menuAksesori = request()->query('katalog') === 'aksesori';
-        $namaKatalog = $menuAksesori ? 'Aksesori' : 'Laptop';
-        $idKatalog = $menuAksesori ? 'aksesori' : 'katalog-produk';
-    @endphp
-    <title>TechLaptop Store - Katalog {{ $namaKatalog }}</title>
+    <title>TechLaptop Store - Katalog Laptop dan Aksesori</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -32,7 +27,7 @@
             background: rgba(0, 0, 0, 0.5);
         }
 
-        [data-menu-katalog][aria-current="page"],
+        [data-menu-katalog][aria-pressed="true"],
         .catalog-filter[aria-pressed="true"] {
             background: #b91c1c;
             color: white;
@@ -42,7 +37,7 @@
             background: #f3f4f6;
         }
 
-        #produkTerbaru [data-slide] { touch-action: pan-y pinch-zoom; }
+        [data-banner] [data-slide] { touch-action: pan-y pinch-zoom; }
         [data-dot]::before {
             content: "";
             display: block;
@@ -54,7 +49,7 @@
         }
         [data-dot][aria-current="true"]::before { background: #b91c1c; }
         @media (prefers-reduced-motion: no-preference) {
-            #produkTerbaru [data-slide]:not([hidden]) { animation: produk-masuk .35s ease-out; }
+            [data-banner] [data-slide]:not([hidden]) { animation: produk-masuk .35s ease-out; }
             @keyframes produk-masuk {
                 from { opacity: 0; transform: translateX(8px); }
                 to { opacity: 1; transform: translateX(0); }
@@ -114,16 +109,14 @@
             return $kategori === 'headset' ? 'headphone' : $kategori;
         };
 
-        $daftarProduk = $laptops->filter(fn ($item) =>
-            isset($kategoriAksesori[$kategoriProduk($item)]) === $menuAksesori
+        [$aksesori, $laptop] = $laptops->partition(fn ($item) =>
+            isset($kategoriAksesori[$kategoriProduk($item)])
         );
-        $produkTerbaru = $daftarProduk->take(5)->values();
-        $pilihanFilter = $menuAksesori ? $kategoriAksesori : [
+        $merekLaptop = [
             'asus' => 'ASUS', 'lenovo' => 'Lenovo', 'acer' => 'Acer', 'hp' => 'HP',
             'apple' => 'Apple', 'msi' => 'MSI', 'dell' => 'Dell',
         ];
-        $judulFilter = $menuAksesori ? 'Kategori Aksesori' : 'Merek Laptop';
-        $semuaFilter = $menuAksesori ? 'Semua Kategori' : 'Semua Merek';
+        $katalog = ['laptop' => $laptop, 'aksesori' => $aksesori];
     @endphp
 
     <!-- Informasi Toko -->
@@ -175,7 +168,7 @@
 
                 <input type="search"
                        id="searchInput"
-                       placeholder="Cari {{ strtolower($namaKatalog) }}, merek, atau spesifikasi..."
+                       placeholder="Cari laptop, merek, atau spesifikasi..."
                        aria-label="Cari produk"
                        class="w-full border border-gray-300 rounded-l px-4 py-2.5 text-sm focus:outline-none focus:border-red-600">
 
@@ -223,16 +216,13 @@
 
         <div class="border-t border-gray-200">
             <nav aria-label="Pilihan katalog" class="max-w-7xl mx-auto px-4 flex items-center text-sm font-medium">
-                <a href="{{ route('katalog.index') }}" data-menu-katalog
-                   @if(!$menuAksesori) aria-current="page" @endif
-                   class="flex-1 sm:flex-none text-center px-5 py-3 hover:bg-gray-100 hover:text-red-700">
-                    <i class="fa-solid fa-laptop mr-2" aria-hidden="true"></i>Laptop
-                </a>
-                <a href="{{ route('katalog.index', ['katalog' => 'aksesori']) }}" data-menu-katalog
-                   @if($menuAksesori) aria-current="page" @endif
-                   class="flex-1 sm:flex-none text-center px-5 py-3 hover:bg-gray-100 hover:text-red-700">
-                    <i class="fa-solid fa-headphones mr-2" aria-hidden="true"></i>Aksesori
-                </a>
+                @foreach($katalog as $jenis => $produkMenu)
+                    <button type="button" data-menu-katalog="{{ $jenis }}" aria-controls="panel-{{ $jenis }}"
+                            aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+                            class="flex-1 sm:flex-none text-center px-5 py-3 hover:bg-gray-100 hover:text-red-700">
+                        <i class="fa-solid {{ $jenis === 'laptop' ? 'fa-laptop' : 'fa-headphones' }} mr-2" aria-hidden="true"></i>{{ ucfirst($jenis) }}
+                    </button>
+                @endforeach
             </nav>
         </div>
 
@@ -240,6 +230,16 @@
 
     <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1">
 
+        @foreach($katalog as $jenis => $daftarProduk)
+        @php
+            $menuAksesori = $jenis === 'aksesori';
+            $namaKatalog = ucfirst($jenis);
+            $produkTerbaru = $daftarProduk->take(5)->values();
+            $pilihanFilter = $menuAksesori ? $kategoriAksesori : $merekLaptop;
+            $judulFilter = $menuAksesori ? 'Kategori Aksesori' : 'Merek Laptop';
+            $semuaFilter = $menuAksesori ? 'Semua Kategori' : 'Semua Merek';
+        @endphp
+        <div id="panel-{{ $jenis }}" data-panel="{{ $jenis }}" @if(!$loop->first) hidden @endif>
         <!-- Banner -->
         <section class="bg-white border border-gray-300 rounded-md mb-6 overflow-hidden">
 
@@ -271,19 +271,19 @@
                         @endif
                     </p>
 
-                    <a href="#{{ $idKatalog }}"
+                    <button type="button" data-scroll-products
                        class="inline-flex bg-red-700 hover:bg-red-800 text-white px-5 py-3 rounded text-sm font-semibold">
 
                         Lihat Produk
 
                         <i class="fa-solid fa-arrow-right ml-2"></i>
 
-                    </a>
+                    </button>
 
                 </div>
 
                 @if($produkTerbaru->isNotEmpty())
-                    <section id="produkTerbaru" aria-label="Produk terbaru"
+                    <section data-banner aria-label="Produk terbaru"
                              class="w-full md:w-2/5 self-stretch border-t md:border-t-0 md:border-l border-gray-200 bg-white flex flex-col justify-center px-5 py-4">
                         <h3 class="text-xs font-semibold uppercase tracking-wide text-red-700">Produk terbaru</h3>
                         @foreach($produkTerbaru as $produk)
@@ -317,7 +317,7 @@
 
         </section>
 
-        <section id="{{ $idKatalog }}" aria-labelledby="judulKatalog"
+        <section data-products aria-labelledby="judulKatalog-{{ $jenis }}"
                  class="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-5 scroll-mt-4">
             <aside class="bg-white border border-gray-300 rounded-md h-fit">
                 <h3 class="bg-gray-200 px-4 py-3 font-bold border-b">
@@ -326,8 +326,8 @@
                 </h3>
 
                 <div class="p-4">
-                    <h4 id="judulFilter" class="font-semibold mb-3">{{ $judulFilter }}</h4>
-                    <div role="group" aria-labelledby="judulFilter" class="space-y-1 text-sm">
+                    <h4 id="judulFilter-{{ $jenis }}" class="font-semibold mb-3">{{ $judulFilter }}</h4>
+                    <div role="group" aria-labelledby="judulFilter-{{ $jenis }}" class="space-y-1 text-sm">
                         @foreach(['all' => $semuaFilter] + $pilihanFilter as $key => $nama)
                             <button type="button" data-filter="{{ $key }}"
                                     aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
@@ -351,13 +351,13 @@
                     <hr class="my-5">
                     <h4 class="font-semibold mb-3">Ketersediaan</h4>
                     <label class="flex items-center gap-2 text-sm cursor-pointer">
-                        <input type="checkbox" id="availableOnly" class="accent-red-700">
+                        <input type="checkbox" data-available-only class="accent-red-700">
                         Stok tersedia saja
                     </label>
 
                     <hr class="my-5">
-                    <label for="sortPrice" class="block font-semibold mb-3">Urutkan Harga</label>
-                    <select id="sortPrice" class="w-full border border-gray-300 rounded p-2 text-sm">
+                    <label for="sortPrice-{{ $jenis }}" class="block font-semibold mb-3">Urutkan Harga</label>
+                    <select id="sortPrice-{{ $jenis }}" class="w-full border border-gray-300 rounded p-2 text-sm">
                         <option value="default">Default</option>
                         <option value="asc">Termurah</option>
                         <option value="desc">Termahal</option>
@@ -368,29 +368,31 @@
             <div class="min-w-0">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                     <div>
-                        <h2 id="judulKatalog" class="text-2xl font-bold">Katalog {{ $namaKatalog }}</h2>
+                        <h2 id="judulKatalog-{{ $jenis }}" class="text-2xl font-bold">Katalog {{ $namaKatalog }}</h2>
                         <p class="text-sm text-gray-500">
                             Pilih {{ strtolower($namaKatalog) }} yang sesuai dengan kebutuhan Anda.
                         </p>
                     </div>
-                    <span id="productCount" role="status" class="text-sm text-gray-500">
+                    <span role="status" class="text-sm text-gray-500">
                         {{ $daftarProduk->count() }} {{ strtolower($namaKatalog) }} ditemukan
                     </span>
                 </div>
 
-                <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div data-grid class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                     @foreach($daftarProduk as $produk)
                         @include('katalog.kartu-produk')
                     @endforeach
                 </div>
 
-                <div id="emptyCatalog" class="bg-white border border-gray-300 rounded-md py-12 text-center" hidden>
+                <div data-empty class="bg-white border border-gray-300 rounded-md py-12 text-center" hidden>
                     <i class="fa-solid fa-box-open text-4xl text-gray-400 mb-4" aria-hidden="true"></i>
                     <p class="font-semibold">Tidak ada {{ strtolower($namaKatalog) }} yang ditemukan.</p>
                     <p class="text-sm text-gray-500 mt-1">Coba gunakan kata kunci atau filter lainnya.</p>
                 </div>
             </div>
         </section>
+        </div>
+        @endforeach
 
     </main>
 
@@ -416,10 +418,10 @@
             <nav aria-label="Katalog di bagian bawah" class="text-gray-600">
                 <h3 class="font-semibold text-gray-900 mb-2">Katalog</h3>
                 <div class="flex flex-wrap gap-x-4 gap-y-2">
-                    <a href="{{ route('katalog.index') }}#katalog-produk" class="hover:text-red-700">Laptop</a>
+                    <button type="button" data-open-catalog="laptop" class="hover:text-red-700">Laptop</button>
                     @foreach($kategoriAksesori as $key => $nama)
-                        <a href="{{ route('katalog.index', ['katalog' => 'aksesori', 'kategori' => $key]) }}#aksesori"
-                           class="hover:text-red-700">{{ $nama }}</a>
+                        <button type="button" data-open-catalog="aksesori" data-category="{{ $key }}"
+                                class="hover:text-red-700">{{ $nama }}</button>
                     @endforeach
                 </div>
             </nav>
@@ -538,8 +540,8 @@
 
     <script>
 
-        function initProdukTerbaru() {
-            const banner = document.getElementById('produkTerbaru');
+        function initProdukTerbaru(panel) {
+            const banner = panel.querySelector('[data-banner]');
             const controls = banner?.querySelector('[data-controls]');
             if (!controls) return;
 
@@ -561,7 +563,7 @@
             function updateTimer() {
                 clearInterval(timer);
                 play.textContent = paused ? 'Putar' : 'Jeda';
-                if (!paused && !document.hidden) {
+                if (!paused && !document.hidden && !panel.hidden) {
                     timer = setInterval(() => show(1), 5000);
                 }
             }
@@ -610,68 +612,101 @@
             });
             document.addEventListener('visibilitychange', updateTimer);
             controls.hidden = false;
-            updateTimer();
+            return updateTimer;
         }
 
-        initProdukTerbaru();
-
-        const catalog = document.getElementById('{{ $idKatalog }}');
-        const grid = catalog.querySelector('#productGrid');
-        const cards = Array.from(grid.querySelectorAll('.product-card'));
         const search = document.getElementById('searchInput');
-        const availableOnly = document.getElementById('availableOnly');
-        const accessoryUse = document.getElementById('accessoryUse');
-        const sortPrice = document.getElementById('sortPrice');
-        const count = catalog.querySelector('[role="status"]');
-        const empty = catalog.querySelector('#emptyCatalog');
-        const filterButtons = Array.from(catalog.querySelectorAll('[data-filter]'));
-        const isAccessory = catalog.id === 'aksesori';
-        let activeFilter = 'all';
+        const menus = document.querySelectorAll('[data-menu-katalog]');
+        const panels = Array.from(document.querySelectorAll('[data-panel]'));
+        const timers = panels.map(initProdukTerbaru);
+        let current;
 
-        function filterProducts() {
-            const keyword = search.value.trim().toLowerCase();
-            let total = 0;
-            cards.forEach(card => {
-                const product = card.dataset;
-                const key = isAccessory ? product.category : product.brand;
-                const matchesFilter = activeFilter === 'all' || key === activeFilter
-                    || (!isAccessory && activeFilter === 'apple' && key === 'macbook');
-                const matchUse = !accessoryUse || accessoryUse.value === 'all' || product.usage === accessoryUse.value;
-                const inStock = !availableOnly.checked || Number(product.stock) > 0;
-                card.hidden = !(matchesFilter && matchUse && inStock
-                    && product.search.toLowerCase().includes(keyword));
-                if (!card.hidden) total++;
+        function initCatalog(panel) {
+            const type = panel.dataset.panel;
+            const catalog = panel.querySelector('[data-products]');
+            const grid = catalog.querySelector('[data-grid]');
+            const cards = Array.from(grid.querySelectorAll('.product-card'));
+            const availableOnly = catalog.querySelector('[data-available-only]');
+            const accessoryUse = catalog.querySelector('#accessoryUse');
+            const sortPrice = catalog.querySelector('#sortPrice-' + type);
+            const count = catalog.querySelector('[role="status"]');
+            const empty = catalog.querySelector('[data-empty]');
+            const filterButtons = Array.from(catalog.querySelectorAll('[data-filter]'));
+            const isAccessory = type === 'aksesori';
+            let activeFilter = 'all';
+
+            function filterProducts() {
+                const keyword = search.value.trim().toLowerCase();
+                let total = 0;
+                cards.forEach(card => {
+                    const product = card.dataset;
+                    const key = isAccessory ? product.category : product.brand;
+                    const matchesFilter = activeFilter === 'all' || key === activeFilter
+                        || (!isAccessory && activeFilter === 'apple' && key === 'macbook');
+                    const matchUse = !accessoryUse || accessoryUse.value === 'all' || product.usage === accessoryUse.value;
+                    const inStock = !availableOnly.checked || Number(product.stock) > 0;
+                    card.hidden = !(matchesFilter && matchUse && inStock
+                        && product.search.toLowerCase().includes(keyword));
+                    if (!card.hidden) total++;
+                });
+                count.textContent = total + ' ' + type + ' ditemukan';
+                empty.hidden = total > 0;
+            }
+
+            function selectFilter(value) {
+                activeFilter = value;
+                filterButtons.forEach(button => {
+                    button.setAttribute('aria-pressed', String(button.dataset.filter === value));
+                });
+                history.replaceState({ ...history.state, katalog: type, filter: value }, '');
+                filterProducts();
+            }
+
+            function sortProducts() {
+                const sorted = [...cards].sort((a, b) => {
+                    if (sortPrice.value === 'asc') return Number(a.dataset.price) - Number(b.dataset.price);
+                    if (sortPrice.value === 'desc') return Number(b.dataset.price) - Number(a.dataset.price);
+                    return Number(a.dataset.order) - Number(b.dataset.order);
+                });
+                sorted.forEach(card => grid.appendChild(card));
+            }
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => selectFilter(button.dataset.filter));
             });
-            count.textContent = total + ' {{ strtolower($namaKatalog) }} ditemukan';
-            empty.hidden = total > 0;
+            availableOnly.addEventListener('change', filterProducts);
+            accessoryUse?.addEventListener('change', filterProducts);
+            sortPrice.addEventListener('change', sortProducts);
+            panel.querySelector('[data-scroll-products]').addEventListener('click', () => catalog.scrollIntoView());
+
+            function reset(filter) {
+                availableOnly.checked = false;
+                if (accessoryUse) accessoryUse.value = 'all';
+                sortPrice.value = 'default';
+                sortProducts();
+                const selected = filterButtons.find(button => button.dataset.filter === filter);
+                selectFilter(selected?.dataset.filter ?? 'all');
+            }
+
+            return { catalog, reset, filterProducts };
+        }
+
+        const catalogs = new Map(panels.map(panel => [panel.dataset.panel, initCatalog(panel)]));
+
+        function showCatalog(type, filter = 'all') {
+            current = catalogs.get(type);
+            menus.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.menuKatalog === type)));
+            panels.forEach(panel => { panel.hidden = panel.dataset.panel !== type; });
+            timers.forEach(update => update?.());
+            search.value = '';
+            search.placeholder = 'Cari ' + type + ', merek, atau spesifikasi...';
+            document.title = 'TechLaptop Store - Katalog ' + (type === 'aksesori' ? 'Aksesori' : 'Laptop');
+            current.reset(filter);
         }
 
         function cariProduk() {
-            filterProducts();
-            catalog.scrollIntoView();
-        }
-
-        function selectFilter(value) {
-            activeFilter = value;
-            filterButtons.forEach(button => {
-                button.setAttribute('aria-pressed', String(button.dataset.filter === value));
-            });
-            if (isAccessory) {
-                const url = new URL(location.href);
-                if (value === 'all') url.searchParams.delete('kategori');
-                else url.searchParams.set('kategori', value);
-                history.replaceState(null, '', url);
-            }
-            filterProducts();
-        }
-
-        function sortProducts() {
-            const sorted = [...cards].sort((a, b) => {
-                if (sortPrice.value === 'asc') return Number(a.dataset.price) - Number(b.dataset.price);
-                if (sortPrice.value === 'desc') return Number(b.dataset.price) - Number(a.dataset.price);
-                return Number(a.dataset.order) - Number(b.dataset.order);
-            });
-            sorted.forEach(card => grid.appendChild(card));
+            current.filterProducts();
+            current.catalog.scrollIntoView();
         }
 
         function openDetailModal(button) {
@@ -704,20 +739,29 @@
 
         }
 
-        filterButtons.forEach(button => {
-            button.addEventListener('click', () => selectFilter(button.dataset.filter));
+        menus.forEach(button => {
+            button.addEventListener('click', () => showCatalog(button.dataset.menuKatalog));
         });
-        search.addEventListener('input', filterProducts);
+        document.querySelectorAll('[data-open-catalog]').forEach(button => {
+            button.addEventListener('click', () => {
+                showCatalog(button.dataset.openCatalog, button.dataset.category);
+                current.catalog.scrollIntoView();
+            });
+        });
+        search.addEventListener('input', () => current.filterProducts());
         search.addEventListener('keydown', event => {
             if (event.key === 'Enter') cariProduk();
         });
-        availableOnly.addEventListener('change', filterProducts);
-        accessoryUse?.addEventListener('change', filterProducts);
-        sortPrice.addEventListener('change', sortProducts);
 
-        const initialCategory = isAccessory ? new URLSearchParams(location.search).get('kategori') : null;
-        const selected = filterButtons.find(button => button.dataset.filter === initialCategory);
-        selectFilter(selected?.dataset.filter ?? 'all');
+        // Buka tautan lama sekali, lalu simpan pilihan di riwayat tab tanpa mengubah alamat katalog.
+        const url = new URL(location.href);
+        const requested = url.searchParams.get('katalog') ?? history.state?.katalog;
+        const filter = url.searchParams.get('kategori') ?? history.state?.filter;
+        if (url.searchParams.has('katalog') || url.searchParams.has('kategori') ||
+            ['#aksesori', '#katalog-produk'].includes(url.hash)) {
+            history.replaceState(history.state, '', url.pathname);
+        }
+        showCatalog(requested === 'aksesori' || url.hash === '#aksesori' ? 'aksesori' : 'laptop', filter);
 
     </script>
 
